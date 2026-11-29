@@ -420,7 +420,7 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
     const diff = ac.lv - tc.lv; dmg *= diff > 0 ? Math.max(.35, 1 - diff * .03) : Math.min(1.6, 1 - diff * .02);   // 等級差距修正
     // 所有減傷相乘，但總減傷最多 80%
     let red = (D.CL[tc.cls].dr || 1) * (tpl.mount ? 1 - ((D.MOUNTS[tpl.mount] || {}).dr || .25) : 1) * (now < (tpl.guardT || 0) ? .7 : 1) * (now < (tpl.shieldT || 0) ? .6 : 1) * (now < (tpl.wingT || 0) ? .5 : 1) * (ta ? 1 - ta.dr : 1);
-    dmg *= Math.max(1 - D.AWK.drCap, red);
+    dmg *= Math.max(1 - D.AWK.drCap, red) * D.PVPDMG;
     dmg = Math.min(dmg, (tpl.pmax || 1) * (fin ? D.PVPCAP_FIN : D.PVPCAP));   // 單次傷害上限：避免一擊秒殺
     return { dmg: Math.max(1, Math.round(dmg)), crit };
   }

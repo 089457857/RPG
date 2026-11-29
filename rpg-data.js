@@ -110,7 +110,14 @@
   // cd：攻擊招 初始 1 秒、一轉 1.5、二轉 2.2、三轉 3、四轉 4.5 秒；增益／補血招 15／20／25／30／35 秒（都不超過覺醒冷卻 60 秒）
   const REBAL = {"dm":{"warrior":{"s1":0.909,"s2":0.87,"s3":1.5,"s4":0.636,"s5":0.824,"s6":1.0,"c1":1.053,"c2":1.615,"b3":1.474,"c3":1.273,"b4":1.293,"a0":1.25},"mage":{"s1":1.25,"s2":1.29,"s3":0.938,"s4":0.48,"s5":0.982,"s6":0.987,"a0":1.481,"c1":1.053,"c2":1.2,"b3":1.474,"b4":1.389,"c4":3.75},"rogue":{"s1":0.784,"s2":0.435,"s4":0.933,"s5":3.5,"s6":1.19,"c1":2.069,"c2":1.12,"b3":1.75,"c3":1.867,"b4":3.409,"a0":1.333},"archer":{"s1":1.053,"s2":0.667,"s3":1.0,"s4":2.625,"s5":2.333,"s6":1,"a0":1.538,"c1":1.053,"c2":2.1,"b3":2.947,"c3":3.294,"b4":2.778},"brawler":{"s1":1.333,"s2":0.909,"s3":1.071,"s4":0.7,"s5":2.8,"s6":1.389,"a0":1.25,"c1":1.053,"c2":2.211,"b3":2.333,"c3":1.474,"b4":1.389},"mech":{"s1":1.429,"s2":1.053,"s4":0.913,"s6":0.694,"a0":0.889,"c1":1.935,"c2":1.4,"b3":3.5,"c3":1.623,"c4":1.316},"demon":{"s1":1.25,"s2":1.538,"s4":0.75,"s5":1.273,"s6":2.679,"a0":1.25,"c1":1.765,"c2":2.897,"b3":1.623,"c3":1.867,"b4":1.705,"c4":1.389},"angel":{"s2":1.0,"s5":2.545,"a0":1.29,"c1":2.069,"c2":1.474,"c3":1.6,"c4":1.351}},"cd":{"warrior":{"s1":60,"s2":60,"s3":90,"s4":132,"s5":180,"s6":270,"a0":60,"b1":1200,"c1":90,"b2":1500,"c2":132,"b3":180,"c3":180,"b4":270,"c4":2100},"mage":{"s1":60,"s2":60,"s3":90,"s4":132,"s5":180,"s6":270,"a0":60,"b1":1200,"c1":90,"b2":132,"c2":132,"b3":180,"c3":1800,"b4":270,"c4":270},"rogue":{"s1":60,"s2":60,"s3":1200,"s4":132,"s5":180,"s6":270,"a0":60,"b1":1200,"c1":90,"b2":1500,"c2":132,"b3":180,"c3":180,"b4":270,"c4":2100},"archer":{"s1":60,"s2":60,"s3":90,"s4":132,"s5":180,"s6":270,"a0":60,"b1":1200,"c1":90,"b2":1500,"c2":132,"b3":180,"c3":180,"b4":270,"c4":2100},"brawler":{"s1":60,"s2":60,"s3":90,"s4":132,"s5":180,"s6":270,"a0":60,"b1":1200,"c1":90,"b2":1500,"c2":132,"b3":180,"c3":180,"b4":270,"c4":2100},"mech":{"s1":60,"s2":60,"s3":1200,"s4":132,"s5":1800,"s6":270,"a0":60,"b1":1200,"c1":90,"b2":1500,"c2":132,"b3":180,"c3":180,"b4":2100,"c4":270},"demon":{"s1":60,"s2":60,"s3":1200,"s4":132,"s5":180,"s6":270,"a0":60,"b1":1200,"c1":90,"b2":1500,"c2":132,"b3":180,"c3":180,"b4":270,"c4":270},"angel":{"s1":900,"s2":60,"s3":1200,"s4":1500,"s5":180,"s6":2100,"a0":60,"b1":1200,"c1":90,"b2":1500,"c2":132,"b3":1800,"c3":180,"b4":2100,"c4":270}}};
   SK.mech.c3.g.dyn = 1; SK.mech.c3.d = '丟出一捆炸藥包，在敵人身邊彈兩下後連環爆炸 3 次';
+  // 法師定位為範圍清怪王：放大範圍招的作用範圍與目標數（2026-11-29 角色平衡）
+  SK.mage.c2.g.len = 260; SK.mage.b3.g.rad = 100; SK.mage.b4.g.rad = 125; SK.mage.c4.g.n = 9; SK.mage.c4.g.r = 300;
+  SK.mage.s2.d = SK.mage.s2.d.replace('5 隻', '6 隻'); SK.mage.c4.d = SK.mage.c4.d.replace('6 隻', '9 隻');
   for (const c in REBAL.cd) for (const k in REBAL.cd[c]) { SK[c][k].cd = REBAL.cd[c][k]; if (REBAL.dm[c] && REBAL.dm[c][k]) SK[c][k].dm = REBAL.dm[c][k]; }
+  // ---- 角色平衡（2026-11-29）：依定位調整單體招(s)／範圍招(a)的傷害與受傷倍率(dr) ----
+  // 戰士坦克、法師範圍清怪王、刺客單體最痛但脆、射手遠程穩定、格鬥家近戰半坦、機械戰士砲台範圍、惡魔吸血續戰、天使輔助、巨龍使者中距離範圍
+  const ROLE = {"warrior":{"s":1,"a":1,"dr":0.767},"mage":{"s":0.95,"a":1.25,"dr":1.031},"rogue":{"s":1.5,"a":0.55,"dr":1.106},"archer":{"s":1.1,"a":0.8,"dr":0.991},"brawler":{"s":1.05,"a":1.15,"dr":0.844},"mech":{"s":0.85,"a":1.3,"dr":0.876},"demon":{"s":1,"a":1,"dr":1.033},"angel":{"s":0.9,"a":1.05,"dr":0.947},"dragon":{"s":0.95,"a":1.1,"dr":0.89}}, ROLEAOE = {"warrior":["s2","s4","s5","s6","c1","c2","b3","c3","b4"],"mage":["s1","s2","s3","s4","s5","s6","c1","c2","b3","b4","c4"],"rogue":["s4","s5","s6","c1","c2","c3","b4"],"archer":["s1","s2","s3","s4","s5","s6","c2","b3","c3","b4"],"brawler":["s1","s3","s5","s6","a0","c2","c3","b4"],"mech":["s1","s2","s4","s6","a0","c1","b3","c3","c4"],"demon":["s2","s4","s5","s6","a0","c2","b3","c3","b4","c4"],"angel":["s2","s5","s6","a0","c1","c2","c3","c4"],"dragon":["s2","a0","s3","c1","s4","c2","s5","c3","s6","c4"]};
+  for (const c in ROLE) { const r = ROLE[c], A = new Set(ROLEAOE[c]); CL[c].dr = r.dr; for (const k in SK[c]) { const sk = SK[c][k]; if (!sk || k === 'atk' || sk.g && /^(buff|heal|mpheal|blink)$/.test(sk.g.type)) continue; sk.dm = Math.round((sk.dm || 1) * (A.has(k) ? r.a : r.s) * 1000) / 1000; } }
   const efOf = (cls, c) => { const s = new Set(Object.values(EFSK[cls] || {})); if (cls === 'dragon' && c && ELEM[c.elem]) s.add(ELEM[c.elem].ef); return s; };
   // 還沒開放給一般玩家的職業（只有 GM 能建立）
   const HIDDEN = {};
@@ -125,7 +132,7 @@
   const REQ = { warrior: { str: 15 }, brawler: { str: 12, vit: 6 }, mage: { int: 15 }, angel: { int: 12, vit: 6 }, rogue: { dex: 15 }, archer: { dex: 12, str: 6 }, mech: { str: 9, int: 9 }, demon: { str: 9, vit: 9 }, dragon: { int: 12, dex: 6 } };
   const STN = { str: '力量', vit: '體質', int: '智慧', dex: '敏捷' };
   const reqMiss = (c, cls) => Object.entries(REQ[cls] || {}).filter(([k, v]) => ((c.st || {})[k] || 0) < v).map(([k, v]) => `${STN[k]}還差 ${v - ((c.st || {})[k] || 0)}`);
-  const FREERESET = '2026-11-29';   // 改版補償：每個角色各一次免費重置能力值（用過會記在 c.frV）
+  const FREERESET = '2026-11-29b';   // 改版補償：每個角色各一次免費重置能力值（用過會記在 c.frV）
   const resetCost = c => !c || c.cls === 'novice' || c.frV !== FREERESET ? 0 : APRESET;
   // 船長老海的閒話：玩家走近時隨機說一句
   const CAPTAIN = ['開發者改版改了這麼多次，就是懶得讓我退休……',
@@ -965,6 +972,8 @@
     baihu: { n: '白虎', d: '攻擊速度 +25%（技能冷卻縮短 20%）、移動速度 +20%', col: '#f4f4f4' },
     zhuque: { n: '朱雀', d: '攻擊吸血：造成傷害的 5% 回復成 HP', col: '#ff4a2a' },
   };
+  // 敏捷換暴擊／爆傷改成遞減（2026-11-29 角色平衡）：前期幾乎一樣，堆很高時不會無限滾雪球
+  const dexCrit = d => 30 * (1 - Math.exp(-d * .1 / 30)), dexCritD = d => .45 * (1 - Math.exp(-d * .0025 / .45));
   function stats(c) {
     const w = WEAPONS[c.cls][c.wep] || WEAPONS[c.cls][0], a = ARMORS[c.arm] || ARMORS[0], pt = c.pet, s = c.st || {}, B = {}, eW = 1 + enhB(enhOf(c, 'w', c.wep)), eA = 1 + enhB(enhOf(c, 'a', c.arm));
     const hm = HELMS[c.helm || 0] || HELMS[0], cp = CAPES[c.cape || 0] || CAPES[0], eH = 1 + enhB(enhOf(c, 'h', c.helm)), eC = 1 + enhB(enhOf(c, 'c', c.cape));
@@ -977,8 +986,8 @@
     const def = Math.round((c.base.def + a[1] * eA + hm[1] * eH + E.vit * .4) * (pt === 'xuanwu' ? 1.4 : 1) * (1 + (B.defP || 0)));
     const mp = Math.round(c.base.mp * jH + E.int * 6);
     const r = v => Math.round(v * 1000) / 1000;
-    return { hp, mp, atk, def, crit: Math.min(80, Math.round((c.base.crit + c.job * 3 + E.dex * .1 + (B.crit || 0) + cp[1] * eC) * 10) / 10), eva: r(Math.min(EVAMAX, cp[2] * eC + (B.eva || 0))),
-      critD: r(1.7 + E.dex * .0025 + (B.critD || 0)), skillB: r(E.int * .0012 + (B.skillB || 0)), cdr: r(Math.min(.35, E.int * .001 + (B.cdr || 0))), potB: r(E.int * .002), healB: r(E.int * .002),
+    return { hp, mp, atk, def, crit: Math.min(80, Math.round((c.base.crit + c.job * 3 + dexCrit(E.dex) + (B.crit || 0) + cp[1] * eC) * 10) / 10), eva: r(Math.min(EVAMAX, cp[2] * eC + (B.eva || 0))),
+      critD: r(1.7 + dexCritD(E.dex) + (B.critD || 0)), skillB: r(E.int * .0012 + (B.skillB || 0)), cdr: r(Math.min(.35, E.int * .001 + (B.cdr || 0))), potB: r(E.int * .002), healB: r(E.int * .002),
       spdB: r(Math.min(.3, E.dex * .0008 + (B.spdB || 0))), kbB: r(E.str * .002), invB: r(E.vit * .003) };
   }
   // 升級（會修改角色），回傳升了幾級
@@ -1036,6 +1045,8 @@
   const MLVVAR = 1;   // 同種小怪個體等級浮動 ±1
   const monAt = (t, L) => { const m = MON[t], c0 = MCURVE[Math.min(129, Math.max(0, m.lv - 1))], c = MCURVE[Math.min(129, Math.max(0, L - 1))], r = k => c[k] / c0[k];
     return { lv: L, hp: Math.max(1, Math.round(m.hp * r(0))), atk: Math.max(1, Math.round(m.atk * r(1))), exp: Math.max(1, Math.round(m.exp * r(2))), gold: [Math.max(1, Math.round(m.gold[0] * r(3))), Math.max(2, Math.round(m.gold[1] * r(3)))] }; };
+  // PVP：血量 ×3、單次傷害上限 30%（終結技 45%）、整體傷害 ×0.4（2026-11-29 角色平衡：理論最快約 4 秒、平均約 7 秒打倒對手）
+  const PVPHP = 3, PVPCAP = .3, PVPCAP_FIN = .45, PVPDMG = .4;
   const MOBRESPAWN = 10;   // 小怪被打倒後固定 10 秒重生（秒）   // 暗黑版 Boss
   const FIGHT_MS = 10 * 60000;   // Boss 戰時間上限
   const BOSSREGEN = { every: 5000, pct: .2 };   // Boss 偵測不到可攻擊的玩家時：每 5 秒回 20%
@@ -1062,6 +1073,12 @@
   }
   // ---- 更新公告：改版時在 NEWS 最前面加一筆，每個帳號登入後會看到所有還沒看過的版本 ----
   const NEWS = [
+    { v: '2026-11-29j', notes: [
+      ['⚖️ 職業定位平衡', '每個職業依定位重新調整：戰士最耐打、法師是範圍清怪王（範圍招的作用範圍和目標數變大）、刺客單體最痛但比較脆、射手遠程穩定、格鬥家和機械戰士偏半坦、惡魔吸血續戰、天使輔助、巨龍使者中距離範圍。'],
+      ['🎯 暴擊改成遞減', '敏捷換暴擊率和爆擊傷害改成越後面效率越低，前期幾乎不變，堆很高時不會無限滾雪球。'],
+      ['⚔️ PVP 修正', '修正決鬥場／競技場血量和傷害上限沒有生效的問題：血量 3 倍、單次最多打掉 30%（終結技 45%），整體傷害下修，平均約 7 秒才打倒一個人。'],
+      ['🔄 免費能力重置', '因為職業平衡改動，每個角色再送一次免費能力值重置。'],
+    ] },
     { v: '2026-11-29i', notes: [
       ['🏷️ 怪物名字與等級', '走近怪物（或打到牠）時，腳下會顯示「Lv 等級＋名字」。顏色代表強弱：灰色比你低 10 級以上、白色差不多、橘色高 5 級以上、紅色高 10 級以上要小心。'],
       ['🎲 同種怪也有等級差', '同一種怪每次出生，等級會在原本的上下 1 級之間浮動，血量、攻擊、經驗、金幣都跟著等級變。'],
@@ -1236,6 +1253,6 @@
   const VERSION = NEWS[0].v;
   // 這個帳號還沒看過的版本（seen 是上次看過的版本；沒看過任何版本就全部給）
   const newsSince = seen => { const i = NEWS.findIndex(n => n.v === seen); return i < 0 ? NEWS : NEWS.slice(0, i); };
-  const D = { ELITE, MOBRESPAWN, MLVVAR, monAt, CAPTAIN, SEASTART, FREERESET, REQ, STN, reqMiss, resetCost, ITEMS, NOVLV, NOVEXP, LEGLV, LEGATK, LEGHP, legendNov, jobName, EGG, MASTERS, COS, COSK, GACHA, HELMS, CAPES, SHOPH, SHOPC, EVAMAX, CASH, CASHMUL, cashPrice, ENH, ENHMAX, enhB, MATN, SCROLL, XFER, SELLR, enhOf, MAXTOP, CAPBOSS, GUIDES, HOMESCROLL, ELEM, ELEMSK, ELEMSWAP, HIDDEN, SHOPW, SHOPA, TIERN, bonusText, LOOT, gearOk, legPool, POTMAX, BOSSRESPAWN, DARK, FIGHT_MS, POTCD, shopPrice, BOSSREGEN, AWSK, AWSKLV, AWSK_MULT, AWK, GUARD, awkFx, VERSION, NEWS, newsSince, EF, EFSK, CC_RES, CC_IMM, efOf, MAXLV2, capOf, bossZone, MAXSLOT, MOUNTS, MAIN, eff, effRate, SLOTN, DEFSLOTS, MOUNTLV, LEGI, LEGGOLD, APL, APRESET, STATS, fix, PETLV, PETSWAP, PETS, MAXLV, CL, SK, JOBLV, JOBATK, JOBHP, WEAPONS, ARMORS, SHOP, MON, GY, WH, WW, SEG, ROPES, MAPS, needExp, newChar, stats, addExp, skillLock };
+  const D = { PVPHP, PVPCAP, PVPCAP_FIN, PVPDMG, ELITE, MOBRESPAWN, MLVVAR, monAt, CAPTAIN, SEASTART, FREERESET, REQ, STN, reqMiss, resetCost, ITEMS, NOVLV, NOVEXP, LEGLV, LEGATK, LEGHP, legendNov, jobName, EGG, MASTERS, COS, COSK, GACHA, HELMS, CAPES, SHOPH, SHOPC, EVAMAX, CASH, CASHMUL, cashPrice, ENH, ENHMAX, enhB, MATN, SCROLL, XFER, SELLR, enhOf, MAXTOP, CAPBOSS, GUIDES, HOMESCROLL, ELEM, ELEMSK, ELEMSWAP, HIDDEN, SHOPW, SHOPA, TIERN, bonusText, LOOT, gearOk, legPool, POTMAX, BOSSRESPAWN, DARK, FIGHT_MS, POTCD, shopPrice, BOSSREGEN, AWSK, AWSKLV, AWSK_MULT, AWK, GUARD, awkFx, VERSION, NEWS, newsSince, EF, EFSK, CC_RES, CC_IMM, efOf, MAXLV2, capOf, bossZone, MAXSLOT, MOUNTS, MAIN, eff, effRate, SLOTN, DEFSLOTS, MOUNTLV, LEGI, LEGGOLD, APL, APRESET, STATS, fix, PETLV, PETSWAP, PETS, MAXLV, CL, SK, JOBLV, JOBATK, JOBHP, WEAPONS, ARMORS, SHOP, MON, GY, WH, WW, SEG, ROPES, MAPS, needExp, newChar, stats, addExp, skillLock };
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else root.RPGDATA = D;
 })(typeof window !== 'undefined' ? window : this);
