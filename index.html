@@ -251,14 +251,14 @@ body.fs #mmBtn{top:62px}
         <div class="b xp"><i id="uXp"></i><span id="uXpT"></span></div>
       </div>
       <button class="btn sm menub" id="menuBtn" type="button" aria-expanded="false" aria-label="選單">☰</button>
-      <div class="inv"><span class="g" id="uGold">0</span><span class="g" id="uDia" style="color:#7fd3ff">0 💎</span><button class="slot" type="button" id="potSlot" aria-label="喝紅藥水"><b id="uPot">0</b>紅藥 A</button><button class="slot" type="button" id="ethSlot" aria-label="喝藍藥水"><b id="uEth">0</b>藍藥 S</button><button class="slot" type="button" id="homeSlot" aria-label="回城卷軸"><b id="uHome">0</b>回城 H</button><button class="btn sm" id="mapBtn">地圖</button><button class="btn sm" id="pvpBtn">PVP</button><button class="btn sm" id="ptBtn">隊伍</button><button class="btn sm" id="skBtn">技能</button><button class="btn sm" id="apBtn">能力<span class="badge" id="apBadge" hidden></span></button><button class="btn sm" id="bagBtn">背包</button><button class="btn sm" id="gearBtn2">裝備</button><button class="btn sm" id="cashBtn">💎 商城</button><button class="btn sm" id="petBtn">寵物</button><button class="btn sm" id="infoBtn">角色</button><button class="btn sm" id="fsBtn">全螢幕</button><button class="btn sm" id="resetBtn">換角</button><button class="btn sm" id="acctBtn">帳號</button><button class="btn sm" id="gmBtn" style="display:none">GM</button><span class="pwa-tip" id="pwaTip">想要沒有網址列的全螢幕？用 Safari／Chrome 開啟後選「加入主畫面」，從桌面圖示進入遊戲。</span></div>
+      <div class="inv"><span class="g" id="uGold">0</span><span class="g" id="uDia" style="color:#7fd3ff">0 💎</span><button class="slot" type="button" id="potSlot" aria-label="喝紅藥水"><b id="uPot">0</b>紅藥 <span data-kl="pot">Q</span></button><button class="slot" type="button" id="ethSlot" aria-label="喝藍藥水"><b id="uEth">0</b>藍藥 <span data-kl="eth">W</span></button><button class="slot" type="button" id="homeSlot" aria-label="回城卷軸"><b id="uHome">0</b>回城 <span data-kl="home">H</span></button><button class="btn sm" id="mapBtn">地圖</button><button class="btn sm" id="keyBtn">按鍵</button><button class="btn sm" id="pvpBtn">PVP</button><button class="btn sm" id="ptBtn">隊伍</button><button class="btn sm" id="skBtn">技能</button><button class="btn sm" id="apBtn">能力<span class="badge" id="apBadge" hidden></span></button><button class="btn sm" id="bagBtn">背包</button><button class="btn sm" id="gearBtn2">裝備</button><button class="btn sm" id="cashBtn">💎 商城</button><button class="btn sm" id="petBtn">寵物</button><button class="btn sm" id="infoBtn">角色</button><button class="btn sm" id="fsBtn">全螢幕</button><button class="btn sm" id="resetBtn">換角</button><button class="btn sm" id="acctBtn">帳號</button><button class="btn sm" id="gmBtn" style="display:none">GM</button><span class="pwa-tip" id="pwaTip">想要沒有網址列的全螢幕？用 Safari／Chrome 開啟後選「加入主畫面」，從桌面圖示進入遊戲。</span></div>
     </div>
     <div class="chat" id="chat" hidden>
       <div class="log" id="log" aria-live="polite"></div>
       <form class="chatbar" id="chatForm"><input id="chatIn" maxlength="60" placeholder="按 Enter 開始聊天…" aria-label="聊天訊息" autocomplete="off"><button class="btn sm" type="submit">送出</button></form>
     </div>
   </div>
-  <p class="keys">鍵盤：<kbd>←</kbd><kbd>→</kbd> 移動 · <kbd>空白鍵</kbd> 跳躍 · <kbd>↑</kbd><kbd>↓</kbd> 爬繩子 · <kbd>↓</kbd>+<kbd>空白鍵</kbd> 跳下平台 · <kbd>Z</kbd> 普攻 · <kbd>X</kbd> <kbd>C</kbd> 技能 · <kbd>V</kbd> <kbd>B</kbd> <kbd>N</kbd> <kbd>M</kbd> 一～四轉技能 · 刺客在空中再按一次 <kbd>空白鍵</kbd> 二段跳 · <kbd>F</kbd> 上下坐騎（Lv 10） · <kbd>A</kbd> 紅藥水 · <kbd>S</kbd> 藍藥水 · 靠近村民或傳送門按 <kbd>↑</kbd> · <kbd>Enter</kbd> 聊天。手機用畫面下方的按鍵。</p>
+  <p class="keys" id="keyHelp"></p>
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
@@ -345,7 +345,29 @@ function doAwk(){if(!P||P.dead)return;const g=D.GUARD[P.cls];
   if(awkBusy)return;awkBusy=1;
   sock.emit('awk',{},r=>{awkBusy=0;if(!r||!r.ok){if(r&&r.msg)toast(r.msg);return}P.awT0=performance.now();P.finUsed=0;P.ag=0;P.mount=0;fx.push({t:'lvup',x:P.x,y:P.y,life:90});ui();toast(P.cls==='dragon'?`你的龍進化成「${g.n}」！再按一次覺醒鍵放終結技「${g.fin}」`:`喚醒「${g.n}」！再按一次覺醒鍵放終結技「${g.fin}」`)})}
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});document.addEventListener('selectstart',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
-const KEYMAP={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',' ':'jump',Alt:'jump',z:'atk',Z:'atk',Control:'atk',x:'s1',X:'s1',c:'s2',C:'s2',v:'s3',V:'s3',b:'s4',B:'s4',f:'mount',F:'mount',n:'s5',N:'s5',m:'s6',M:'s6',a:'pot',A:'pot',s:'eth',S:'eth',h:'home',H:'home',g:'awk',G:'awk'};
+// ---- 按鍵設定（2026-11-29）：電腦版可自訂，存在這台瀏覽器 ----
+const KACTS=[['left','左移'],['right','右移'],['up','上（爬繩、對話、進門）'],['down','下（爬繩、跳下平台）'],['jump','跳躍'],['atk','普攻'],['s1','技能 1'],['s2','技能 2'],['s3','技能 3'],['s4','技能 4'],['s5','技能 5'],['s6','技能 6'],['pot','紅藥水'],['eth','藍藥水'],['home','回城卷軸'],['mount','上下坐騎'],['awk','覺醒／終結技']];
+const KPRE={'新版（預設）':{left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown',jump:' ',atk:'z',s1:'a',s2:'s',s3:'d',s4:'f',s5:'x',s6:'c',pot:'q',eth:'w',home:'h',mount:'e',awk:'g'},
+  '舊版（XCVBNM）':{left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown',jump:' ',atk:'z',s1:'x',s2:'c',s3:'v',s4:'b',s5:'n',s6:'m',pot:'a',eth:'s',home:'h',mount:'f',awk:'g'}};
+let KB={...KPRE['新版（預設）']};try{const v=JSON.parse(localStorage.getItem('pyan-keys')||'null');if(v&&typeof v==='object')KB=Object.assign({...KB},v)}catch(e){}
+const KEYMAP={};
+const KL=a=>{const k=KB[a];return !k?'—':k===' '?'空白':{ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Shift:'Shift',Alt:'Alt',Enter:'Enter',Tab:'Tab'}[k]||(k.length===1?k.toUpperCase():k)};
+function kbBuild(){for(const k in KEYMAP)delete KEYMAP[k];for(const [a,k] of Object.entries(KB)){if(!k)continue;KEYMAP[k]=a;if(k.length===1){KEYMAP[k.toLowerCase()]=a;KEYMAP[k.toUpperCase()]=a}}if(!KEYMAP.Alt)KEYMAP.Alt='jump';
+  document.querySelectorAll('[data-kl]').forEach(e=>e.textContent=KL(e.dataset.kl));
+  const kh=document.getElementById('keyHelp');if(kh)kh.innerHTML=`鍵盤：<kbd>${KL('left')}</kbd><kbd>${KL('right')}</kbd> 移動 · <kbd>${KL('jump')}</kbd> 跳躍 · <kbd>${KL('up')}</kbd><kbd>${KL('down')}</kbd> 爬繩子 · <kbd>${KL('down')}</kbd>+<kbd>${KL('jump')}</kbd> 跳下平台 · <kbd>${KL('atk')}</kbd> 普攻 · ${['s1','s2','s3','s4','s5','s6'].map(a=>`<kbd>${KL(a)}</kbd>`).join('')} 技能 · <kbd>${KL('pot')}</kbd> 紅藥水 · <kbd>${KL('eth')}</kbd> 藍藥水 · <kbd>${KL('mount')}</kbd> 坐騎 · <kbd>${KL('awk')}</kbd> 覺醒 · <kbd>${KL('home')}</kbd> 回城 · 靠近村民或傳送門按 <kbd>${KL('up')}</kbd> · <kbd>Enter</kbd> 聊天。選單的「按鍵」可以自訂。手機用畫面下方的按鍵。`}
+let kbWait=null;
+addEventListener('keydown',e=>{if(!kbWait)return;e.preventDefault();e.stopImmediatePropagation();const a=kbWait;kbWait=null;
+  if(e.key==='Escape'){openKeys();return}
+  if(e.key==='Control'||e.key==='Meta'||e.ctrlKey||e.metaKey){toast('Ctrl／⌘ 會和瀏覽器快捷鍵衝突（例如 Ctrl+W 會關掉分頁），不能設定');openKeys();return}
+  if(e.key==='Enter'){toast('Enter 是聊天鍵，不能設定');openKeys();return}
+  const k=e.key.length===1?e.key.toLowerCase():e.key,old=KB[a];for(const [b,v] of Object.entries(KB))if(v===k&&b!==a)KB[b]=old;KB[a]=k;
+  try{localStorage.setItem('pyan-keys',JSON.stringify(KB))}catch(x){}kbBuild();openKeys()},true);
+function openKeys(){const body=`<h2>⌨️ 按鍵設定</h2><p class="sub" style="margin:0 0 8px">點一個功能，再按想用的鍵。按到別的功能用的鍵會自動互換，按 Esc 取消。設定只存在這台電腦的瀏覽器。</p>
+  <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">${Object.keys(KPRE).map(n=>`<button class="btn sm" data-kp="${esc(n)}">套用：${esc(n)}</button>`).join('')}</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px">${KACTS.map(([a,n])=>`<button class="btn" data-kb="${a}" style="display:flex;justify-content:space-between;gap:8px;text-align:left"><span>${n}</span><kbd>${esc(KL(a))}</kbd></button>`).join('')}</div>
+  <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn" data-close="1">完成</button></div>`;
+  openPop(body,bt=>{if(bt.dataset.kp){KB={...KPRE[bt.dataset.kp]};try{localStorage.setItem('pyan-keys',JSON.stringify(KB))}catch(x){}kbBuild();openKeys();toast('已套用：'+bt.dataset.kp)}
+    else if(bt.dataset.kb){kbWait=bt.dataset.kb;bt.querySelector('kbd').textContent='請按鍵…';bt.classList.add('pri')}})}
 const pressed={};
 const typing=()=>{const a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')};
 addEventListener('keydown',e=>{if(typing())return;if(e.key==='Enter'&&!paused&&P){e.preventDefault();$('#chatIn').focus();for(const k in K)K[k]=false;return}
@@ -463,7 +485,7 @@ function sklOk(k){return D.skillLock(P,k)}
 function slotK(key){const i=+key.slice(1)-1;return (P&&P.slots&&P.slots[i])||''}
 const BUFFN={pow:'攻擊 +25%（20 秒）',guard:'受到傷害 -30%（15 秒）',haste:'移動速度 +25%、技能冷卻縮短（20 秒）'};
 function doSkill(k,A,inner){const local=A===P;if(k==='dj'){if(!local)fx.push({t:'dj',x:A.x,y:A.y,f:A.f,life:14});return}const s=SK[A.cls][k];if(!s)return;
-  if(local&&!inner){if(P.dead||P.rope||P.cd[k]>0)return;if(P.ccT>0){if(frame-(P.ccTip||-99)>40){P.ccTip=frame;toast(`${D.EF[P.ccK].n}中，無法攻擊`)}return}if(P.mount){if(frame-(P.mtT||-99)>60){P.mtT=frame;toast('騎乘中無法攻擊，按 F 下坐騎')}return}const lock=sklOk(k);if(lock){if(k!=='atk')toast(`${s.n}：${s.job?`需要${['','一','二','三','四'][s.job]}轉`:'需要 Lv '+s.lv}`);return}
+  if(local&&!inner){if(P.dead||P.rope||P.cd[k]>0)return;if(P.ccT>0){if(frame-(P.ccTip||-99)>40){P.ccTip=frame;toast(`${D.EF[P.ccK].n}中，無法攻擊`)}return}if(P.mount){if(frame-(P.mtT||-99)>60){P.mtT=frame;toast(`騎乘中無法攻擊，按 ${KL('mount')} 下坐騎`)}return}const lock=sklOk(k);if(lock){if(k!=='atk')toast(`${s.n}：${s.job?`需要${['','一','二','三','四'][s.job]}轉`:'需要 Lv '+s.lv}`);return}
     if(s.mp&&P.mp<s.mp){toast('MP 不足');return}if(s.mp)P.mp-=s.mp;P.cd[k]=Math.round(s.cd*(P.pet==='baihu'?.8:1)*(P.bf.haste>0?.75:1)*(k==='atk'?1:1-(P.max.cdr||0)));if(P.cls==='novice'&&k==='s4')P.revOk=novLegend(P)||Math.random()<.1;sock.emit('cast',{k,x:Math.round(P.x),y:Math.round(P.y),f:P.f,r:P.cls==='novice'&&k==='s4'&&P.revOk?1:0})}
   A.act=16;A.actK=k;const f=A.f,x=A.x,y=A.y,isSk=k!=='atk'?k:0,H=local?(m,mu,o={})=>hitMon(m,mu,{...o,sk:isSk,g9:inner&&inner.g9?1:o.g9}):()=>{},cos=!local;
   const box=(w,h,mult,max,o)=>{let n=0;const x1=f>0?x:x-w,x2=f>0?x+w:x;for(const m of live()){if(n>=max)break;if(inBox(m,x1,x2,y-h,y+2)){H(m,mult,o);n++}}return n};
@@ -1852,11 +1874,11 @@ function draw(){drawWorld();ctx.drawImage(buf,0,0,IW*S,IH*S);
   let hudY=32;if(party)hudY+=party.members.filter(m=>m.uid!==myId).length*27;
   if(P&&P.awk&&D.GUARD[P.cls]){const g=D.GUARD[P.cls],aw=awkFxC(P),cd=Math.max(0,(P.awCdEnd||0)-performance.now()),pw=190,px=document.body.classList.contains('fs')?SW-pw-8:8,py=hudY;
     let lab,pct,bc;if(aw){const left=Math.ceil((D.AWK.dur-awkElC(P))/1000);lab=`${g.n} ${(P.cls==='novice'?['','小坨','大坨','黃金坨']:['','骨架','鎧甲','完全體'])[aw.stage]}${aw.fade?'（衰退）':''} ${left}s`;pct=1-awkElC(P)/D.AWK.dur;bc='#ff4a2a'}
-    else if(cd>0){lab=`守護靈冷卻 ${Math.ceil(cd/1000)}s`;pct=1-cd/D.AWK.cd;bc='#6a6a8a'}else{const v=Math.floor(P.ag||0);lab=v>=D.AWK.max?`覺醒值滿了！按 ${TOUCH?'「覺醒」':'G'} 啟動`:`覺醒值 ${v}/${D.AWK.max}`;pct=v/D.AWK.max;bc=v>=D.AWK.max?'#ffd23f':g.col}
+    else if(cd>0){lab=`守護靈冷卻 ${Math.ceil(cd/1000)}s`;pct=1-cd/D.AWK.cd;bc='#6a6a8a'}else{const v=Math.floor(P.ag||0);lab=v>=D.AWK.max?`覺醒值滿了！按 ${TOUCH?'「覺醒」':KL('awk')} 啟動`:`覺醒值 ${v}/${D.AWK.max}`;pct=v/D.AWK.max;bc=v>=D.AWK.max?'#ffd23f':g.col}
     if(!g.ready)lab=`${g.n}（下次更新開放）`;
     const fin=aw&&!P.finUsed;   // 終結技提示放在條的下方另一行，避免和剩餘時間疊在一起
     ctx.fillStyle='#000a';ctx.fillRect(px,py,pw,fin?40:26);ctx.font='700 11px "Noto Sans TC",sans-serif';ctx.fillStyle=aw?'#ffd23f':'#ffffff';ctx.textAlign='left';ctx.fillText(lab,px+5,py+11);
-    if(fin){ctx.fillStyle='#ffb34d';ctx.fillText(`再按 ${TOUCH?'「終結技」':'G'}：${g.fin}`,px+5,py+35)}
+    if(fin){ctx.fillStyle='#ffb34d';ctx.fillText(`再按 ${TOUCH?'「終結技」':KL('awk')}：${g.fin}`,px+5,py+35)}
     ctx.fillStyle='#ffffff22';ctx.fillRect(px+5,py+16,pw-10,6);ctx.fillStyle=bc;ctx.fillRect(px+5,py+16,Math.round((pw-10)*Math.max(0,Math.min(1,pct))),6);
     const tb=$('#tAwk');if(tb){const on=!!aw,rdy=!aw&&!cd&&(P.ag||0)>=D.AWK.max,tx=aw?(P.finUsed?'覺醒中':'終結技'):'覺醒',k2=on+'|'+rdy+'|'+tx;if(tb._k!==k2){tb._k=k2;tb.classList.toggle('on',on);tb.classList.toggle('rdy',rdy);tb.textContent=tx}}}
   if(party){const ms=party.members.filter(m=>m.uid!==myId),pw=150,px=document.body.classList.contains('fs')?SW-pw-8:8;let py=32;ctx.font='700 11px "Noto Sans TC",sans-serif';
@@ -1873,7 +1895,7 @@ function draw(){drawWorld();ctx.drawImage(buf,0,0,IW*S,IH*S);
   if(P&&!TOUCH){const ks=['atk',...(P.slots||D.DEFSLOTS)],bw=Math.min(52,(SW-20)/7-3),top=document.body.classList.contains('fs')&&TOUCH;ks.forEach((k,i)=>{const s0=k?SK[P.cls][k]:null,aw2=k&&awSk(P,k),s=aw2?{...s0,n:aw2.n.split('・')[1]||aw2.n}:s0,x=SW-10-(7-i)*(bw+3),y=top?8:SH-50,lock=k?sklOk(k):'空';
     ctx.fillStyle='#000b';ctx.fillRect(x,y,bw,42);ctx.strokeStyle=lock?'#555':'#ffd23f';ctx.strokeRect(x+.5,y+.5,bw-1,41);
     if(s&&P.cd[k]>0){ctx.fillStyle='#ffffff30';ctx.fillRect(x,y+42*(1-P.cd[k]/s.cd),bw,42*Math.min(1,P.cd[k]/s.cd))}
-    ctx.fillStyle=lock?'#777':'#fff';ctx.font=`700 ${bw<46?9:11}px "Noto Sans TC",sans-serif`;ctx.fillText(s?s.n:'—',x+bw/2,y+17);ctx.fillStyle='#aab';ctx.font='10px sans-serif';ctx.fillText(s?(lock||`${'ZXCVBNM'[i]}${s.mp?' '+s.mp:''}`):'ZXCVBNM'[i],x+bw/2,y+33)})}}
+    ctx.fillStyle=lock?'#777':'#fff';ctx.font=`700 ${bw<46?9:11}px "Noto Sans TC",sans-serif`;ctx.fillText(s?s.n:'—',x+bw/2,y+17);ctx.fillStyle='#aab';ctx.font='10px sans-serif';ctx.fillText(s?(lock||`${KL(['atk','s1','s2','s3','s4','s5','s6'][i])}${s.mp?' '+s.mp:''}`):KL(['atk','s1','s2','s3','s4','s5','s6'][i]),x+bw/2,y+33)})}}
 
 // ================= 主迴圈 =================
 let last=performance.now(),acc=0,posT=0;
@@ -1912,7 +1934,7 @@ function mountList(shop){const own=P.mounts||['horse'];return `<div class="list"
   const btn=cur?'<span class="ds">使用中</span>':has?`<button class="btn sm pri" data-usemnt="${id}" ${lk?'disabled':''}>${lk?'Lv '+m.lv:'使用'}</button>`:m.price&&shop?`<button class="btn pri sm" data-k="mount" data-i="${id}" ${lk||P.gold<m.price?'disabled':''}>${lk?'Lv '+m.lv:m.price.toLocaleString()+' 金'}</button>`:`<span class="ds">${m.price?'到像素村商店購買':'Boss 掉落'}</span>`;
   return `<div class="item${cur?' on':''}"><div style="display:flex;gap:10px;align-items:center"><canvas width="36" height="36" data-mnt="${id}" style="width:64px;height:64px;image-rendering:pixelated;background:#8fd3ff33;border-radius:8px"></canvas><div><div class="nm">${m.n}${has?'　<span class="badge" style="background:#3a7a4a">已擁有</span>':''}</div><div class="ds">Lv ${m.lv} · 速度 ×${m.spd} · 跳躍 ×${m.jump} · 騎乘時受傷 -${Math.round(m.dr*100)}%${m.glide?' · 可滑翔':''} · ${m.d}</div></div></div>${btn}</div>`}).join('')}</div>`}
 function paintMounts(){document.querySelectorAll('[data-mnt]').forEach(c=>{const id=c.dataset.mnt,c2=c.getContext('2d');b.clearRect(0,0,36,36);drawMount({x:18,y:34,f:1,vx:0},0,0,id);drawBody({x:18,y:26,f:1,cls:P.cls,ground:false,walk:0,act:0,rope:null,job:P.job,wep:P.wep},0,0);c2.clearRect(0,0,36,36);c2.drawImage(buf,0,0,36,36,0,0,36,36)})}
-function openMounts(){const render=()=>{openPop(`<h2>坐騎</h2><p class="sub" style="margin:0">Lv ${D.MOUNTLV} 起按 F（手機按「坐騎」）上下坐騎，騎乘中不能攻擊，但受到的傷害減少 40%。商店買得到前四種，另外三種要打 Boss 才有機會掉落。</p>${mountList(false)}<div class="row"><button class="btn" data-close="1">關閉</button></div>`,bt=>{
+function openMounts(){const render=()=>{openPop(`<h2>坐騎</h2><p class="sub" style="margin:0">Lv ${D.MOUNTLV} 起按 ${KL('mount')}（手機按「坐騎」）上下坐騎，騎乘中不能攻擊，但受到的傷害減少 40%。商店買得到前四種，另外三種要打 Boss 才有機會掉落。</p>${mountList(false)}<div class="row"><button class="btn" data-close="1">關閉</button></div>`,bt=>{
   if(bt.dataset.usemnt)sock.emit('setMount',{id:bt.dataset.usemnt},r=>{if(!r||!r.ok){toast(r&&r.msg||'失敗');return}applyMe(r.me);toast(`換成了${D.MOUNTS[P.mnt].n}`);render()})});paintMounts()};render()}
 function openShop(npc){const render=()=>{const W=WEAPONS[P.cls];const hs=D.HOMESCROLL.price;
   const list=shopTab==='use'?`<div class="list">
@@ -1950,13 +1972,13 @@ function openJob(n){const c=CL[P.cls],sk=SK[P.cls],mn=(D.MASTERS[P.cls]||{}).nam
     if(bt.dataset.adv){bt.disabled=true;sock.emit('trial',{},r=>{if(!r||!r.ok){toast(r&&r.msg||'無法開始試煉');return render()}closePop()})}})};render()}
 // 轉職教官：四轉之後的覺醒試煉
 function awkJobHtml(){const g=D.GUARD[P.cls];return `<h3>守護靈覺醒</h3><div class="job${P.awk?' done':''}"><b>${esc(g.n)}${P.awk?'（已喚醒）':''}</b><p>${esc(g.d)}。終結技「${esc(g.fin)}」：${esc(g.fd)}。</p>
-  <p>Lv ${D.AWK.lv} 四轉後接受覺醒試煉，打倒隨機一個職業的「試煉之影」就能喚醒。覺醒後打怪、受傷會累積覺醒值，集滿按 ${TOUCH?'「覺醒」':'G'} 啟動：1 分鐘內受到傷害最多 -60%、攻擊最多 ×2.5（30 秒後逐漸減弱），期間可以放一次終結技；結束後冷卻 1 分鐘。</p>${g.ready&&D.AWSK[P.cls]?`<p><b>Lv ${D.AWSKLV} 守護靈技能</b>（打倒虛空之主、突破等級上限後才能練到 ${D.AWSKLV} 級）：覺醒中，四轉的三招會變成 ${Object.entries(D.AWSK[P.cls]).map(([k,a])=>`「${esc(SK[P.cls][k].n)} → ${esc(a.n)}」`).join('、')}。攻擊招威力 ×${D.AWSK_MULT}，輔助招的效果會分給同地圖的隊友。</p>`:''}${g.ready?'':'<p><b>這個職業的守護靈還在準備中，下次更新開放。</b></p>'}</div>`}
+  <p>Lv ${D.AWK.lv} 四轉後接受覺醒試煉，打倒隨機一個職業的「試煉之影」就能喚醒。覺醒後打怪、受傷會累積覺醒值，集滿按 ${TOUCH?'「覺醒」':KL('awk')} 啟動：1 分鐘內受到傷害最多 -60%、攻擊最多 ×2.5（30 秒後逐漸減弱），期間可以放一次終結技；結束後冷卻 1 分鐘。</p>${g.ready&&D.AWSK[P.cls]?`<p><b>Lv ${D.AWSKLV} 守護靈技能</b>（打倒虛空之主、突破等級上限後才能練到 ${D.AWSKLV} 級）：覺醒中，四轉的三招會變成 ${Object.entries(D.AWSK[P.cls]).map(([k,a])=>`「${esc(SK[P.cls][k].n)} → ${esc(a.n)}」`).join('、')}。攻擊招威力 ×${D.AWSK_MULT}，輔助招的效果會分給同地圖的隊友。</p>`:''}${g.ready?'':'<p><b>這個職業的守護靈還在準備中，下次更新開放。</b></p>'}</div>`}
 function awkJobBtn(){const g=D.GUARD[P.cls];if(P.awk)return '';if(!g.ready)return '<button class="btn" disabled>守護靈準備中</button>';return P.lv>=D.AWK.lv?'<button class="btn pri" data-awkt="1">接受覺醒試煉</button>':`<button class="btn" disabled>需要 Lv ${D.AWK.lv}</button>`}
 function tierOf(s){return s.job||0}
 function openSkills(sel){const sk=SK[P.cls];const render=()=>{const sl=P.slots||[];
   openPop(`<h2>技能配置</h2><p class="sub" style="margin:0">每一轉有 3 個技能，挑 6 個放進 X C V B N M。點技能右邊的按鍵，就能把它放進那一格（Z 固定是普攻）。</p>
-    <div class="stats">${sl.map((k,i)=>`<span>${'XCVBNM'[i]} <b>${k?sk[k].n:'（空）'}</b></span>`).join('')}</div>
-    ${[0,1,2,3,4].map(t=>`<h3>${['初始','一轉','二轉','三轉','四轉'][t]}　${CL[P.cls].jobs[t]}</h3><div class="list">${Object.entries(sk).filter(([k,v])=>k!=='atk'&&tierOf(v)===t).map(([k,v])=>{const l=sklOk(k),on=sl.indexOf(k);return `<div class="item${on>=0?' on':''}"><div><div class="nm">${v.n}${on>=0?`　<span class="badge" style="background:#3a7a4a">${'XCVBNM'[on]}</span>`:''}</div><div class="ds">${v.mp?v.mp+' MP · ':''}冷卻 ${(v.cd/60).toFixed(1)} 秒 · ${v.d}${l?`　<b style="color:#ff8a95">（未解鎖：${l}）</b>`:''}</div></div><div style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:200px">${'XCVBNM'.split('').map((c,i)=>`<button class="btn sm${sl[i]===k?' pri':''}" style="min-width:26px;padding:4px 6px" data-put="${k}" data-i="${i}">${c}</button>`).join('')}</div></div>`}).join('')}</div>`).join('')}
+    <div class="stats">${sl.map((k,i)=>`<span>${KL('s'+(i+1))} <b>${k?sk[k].n:'（空）'}</b></span>`).join('')}</div>
+    ${[0,1,2,3,4].map(t=>`<h3>${['初始','一轉','二轉','三轉','四轉'][t]}　${CL[P.cls].jobs[t]}</h3><div class="list">${Object.entries(sk).filter(([k,v])=>k!=='atk'&&tierOf(v)===t).map(([k,v])=>{const l=sklOk(k),on=sl.indexOf(k);return `<div class="item${on>=0?' on':''}"><div><div class="nm">${v.n}${on>=0?`　<span class="badge" style="background:#3a7a4a">${KL('s'+(on+1))}</span>`:''}</div><div class="ds">${v.mp?v.mp+' MP · ':''}冷卻 ${(v.cd/60).toFixed(1)} 秒 · ${v.d}${l?`　<b style="color:#ff8a95">（未解鎖：${l}）</b>`:''}</div></div><div style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:200px">${['s1','s2','s3','s4','s5','s6'].map(a=>KL(a)).map((c,i)=>`<button class="btn sm${sl[i]===k?' pri':''}" style="min-width:26px;padding:4px 6px" data-put="${k}" data-i="${i}">${c}</button>`).join('')}</div></div>`}).join('')}</div>`).join('')}
     <div class="row"><button class="btn" data-close="1">完成</button><button class="btn sm" data-def="1">恢復預設</button></div>`,bt=>{
     let ns=null;if(bt.dataset.put){ns=[...sl];const k=bt.dataset.put,i=+bt.dataset.i;if(ns[i]===k)ns[i]='';else{const j=ns.indexOf(k);if(j>=0)ns[j]='';ns[i]=k}}
     if(bt.dataset.def)ns=[...D.DEFSLOTS];
@@ -1978,7 +2000,7 @@ function openPet(){if(P.cls==='dragon'){const e=D.ELEM[P.elem];openPop(`<h2>🐉
 async function openInfo(){const c=CL[P.cls],sk=SK[P.cls];let top=null;try{top=await (await fetch('/api/rpg-top')).json()}catch(e){}
   openPop(`<h2>${c.jobs[P.job]}　Lv ${P.lv}</h2><div class="stats"><span>HP <b>${Math.ceil(P.hp)}/${P.max.hp}</b></span><span>MP <b>${Math.floor(P.mp)}/${P.max.mp}</b></span><span>攻擊 <b>${P.max.atk}</b></span><span>防禦 <b>${P.max.def}</b></span><span>爆擊 <b>${P.max.crit}%</b></span><span>金幣 <b>${P.gold.toLocaleString()}</b></span></div>
   <div class="stats"><span>武器 <b>${WEAPONS[P.cls][P.wep][0]}</b></span><span>防具 <b>${ARMORS[P.arm][0]}</b></span><span>地圖 <b>${MAPS[MI].name}</b></span><span>寵物 <b>${P.pet?D.PETS[P.pet].n:P.lv>=D.PETLV?'尚未選擇':'Lv '+D.PETLV+' 解鎖'}</b></span></div>
-  <h3>技能欄位</h3><div class="stats"><span>Z <b>${sk.atk.n}</b></span>${(P.slots||[]).map((k,i)=>`<span>${'XCVBNM'[i]} <b>${k?sk[k].n:'（空）'}</b></span>`).join('')}</div><div class="row" style="justify-content:flex-start"><button class="btn sm pri" data-gear="1">裝備欄</button><button class="btn sm pri" data-sk="1">技能配置</button><button class="btn sm" data-mntopen="1">坐騎（${D.MOUNTS[P.mnt||'horse'].n}）</button><button class="btn sm" data-rn="1">改名</button></div>
+  <h3>技能欄位</h3><div class="stats"><span>Z <b>${sk.atk.n}</b></span>${(P.slots||[]).map((k,i)=>`<span>${KL('s'+(i+1))} <b>${k?sk[k].n:'（空）'}</b></span>`).join('')}</div><div class="row" style="justify-content:flex-start"><button class="btn sm pri" data-gear="1">裝備欄</button><button class="btn sm pri" data-sk="1">技能配置</button><button class="btn sm" data-mntopen="1">坐騎（${D.MOUNTS[P.mnt||'horse'].n}）</button><button class="btn sm" data-rn="1">改名</button></div>
   ${top?`<h3>等級排行榜（線上 ${top.online} 人）</h3><div class="lead">${top.top.map((t,i)=>`<div><span>${i+1}. ${esc(t.name)}</span><span>${esc(t.job)} <b>Lv ${t.lv}</b></span></div>`).join('')}</div>`:''}
   <div class="row"><span class="keys" style="margin:0">練等路線：蘑菇森林（1–15）→ 冰雪山谷（15–30）→ 熔岩深淵（30–45）→ 暗黑神殿（45–60）→ 天空聖域（65–80）→ 虛空裂隙（80，怪物 Lv 86～100，必須組隊）</span><button class="btn pri" data-close="1">關閉</button></div>`,bt=>{if(bt.dataset.gear)openGear();if(bt.dataset.sk)openSkills();if(bt.dataset.mntopen)openMounts();if(bt.dataset.rn)openRename()})}
 // 裝備欄：換上擁有的武器／防具，另外可以選一件傳說以上的裝備當「外觀」
@@ -2173,7 +2195,7 @@ function openWardrobe(){const render=()=>{const own=(P.cos||[]).filter(id=>D.COS
 let lookK='fashion',tryOn={};
 function cashLookBody(){const items=Object.entries(D.COS).filter(([id,it])=>it.k===lookK&&it.src==='shop'&&cosVisible(id,it)),own=P.cos||[];
   return `<div class="doll" style="grid-template-columns:auto 1fr"><div class="dmid"><canvas id="dollCv" width="176" height="176" aria-label="試穿預覽"></canvas><span class="keys">${Object.keys(tryOn).length?'試穿中（還沒購買）':'目前的樣子'}</span></div>
-    <div><div class="tabs" style="flex-wrap:wrap">${COSKS.filter(k=>Object.entries(D.COS).some(([id,it])=>it.k===k&&it.src==='shop'&&cosVisible(id,it))).map(k=>`<button class="btn sm${lookK===k?' on':''}" data-lk2="${k}">${D.COSK[k]}</button>`).join('')}</div>${Object.keys(tryOn).length?'<button class="btn sm" data-untry="1">取消試穿</button>':''}</div></div>
+    <div><div class="tabs" style="flex-wrap:wrap">${COSKS.filter(k=>Object.entries(D.COS).some(([id,it])=>it.k===k&&it.src==='shop'&&cosVisible(id,it))).map(k=>`<button class="btn sm${lookK===k?' on':''}" data-lk2="${k}">${D.COSK[k]}</button>`).join('')}</div>${Object.keys(tryOn).length?'<button class="btn sm" data-untry="1">取消試穿</button>':''}${(()=>{const ids=Object.values(tryOn).filter(id=>!own.includes(id));if(!ids.length)return '';const c=ids.reduce((a,id)=>a+D.cashPrice(D.COS[id]),0);return `<button class="btn pri sm" data-cball="1" style="margin-left:6px" ${(P.dia||0)<c?'disabled':''}>🛒 一鍵購買試穿中的 ${ids.length} 件（${c} 💎）</button>`})()}</div></div>
     <div class="list">${items.map(([id,it])=>{const p=D.cashPrice(it),has=own.includes(id);return `<div class="item${tryOn[it.k]===id?' on':''}"><div><div class="nm">${esc(it.n)}</div><div class="ds">${D.COSK[it.k]} · 永久</div></div><div class="row" style="margin:0;gap:4px"><button class="btn sm" data-try="${id}">試穿</button>${has?'<span class="ds">已擁有</span>':`<button class="btn pri sm" data-cb="${id}" ${(P.dia||0)<p?'disabled':''}>${p} 💎</button>`}</div></div>`}).join('')}</div>`}
 function cashGachaBody(){const G=D.GACHA,pool=G.pool,pc=x=>Math.round(x*1000)/10,left=G.pity-(P.pity||0);
   return `<p class="sub" style="margin:4px 0">一抽 <b>${G.price1*D.CASHMUL} 💎</b>、十抽 <b>${G.price10*D.CASHMUL} 💎</b>。<b style="color:#ffd23f">保底：</b>連續 ${G.pity} 抽沒有抽到傳說級外觀，第 ${G.pity} 抽必定是傳說級外觀（抽中後重新計算）。<br>目前已累積 <b>${P.pity||0}</b> 抽，再 <b>${left}</b> 抽必中傳說。抽到已經擁有的外觀時，改送高級加成卷軸 ×2。</p>
@@ -2184,7 +2206,9 @@ function cashGachaBody(){const G=D.GACHA,pool=G.pool,pc=x=>Math.round(x*1000)/10
 
 // ================= 鑽石商城 =================
 let cashTab='item';
-function openCash(){const render=()=>{let body='';
+let cashPend=null;
+function openCash(){cashPend=null;const render=()=>{let body='';
+    if(cashPend){const bal=P.dia||0,after=bal-cashPend.cost;openPop(`<h2>💎 確認購買</h2><div class="wmd" style="font-size:15px;line-height:1.7">${cashPend.html}</div><div class="stats" style="margin-top:8px"><span>花費 <b>${cashPend.cost.toLocaleString()} 💎</b></span><span>鑽石 ${bal.toLocaleString()} → <b style="color:${after<0?'#ff6a6a':'#7dff9a'}">${after.toLocaleString()}</b></span></div><p class="keys">確定後就會扣鑽石，無法退款，請再確認一次。</p><div class="row"><button class="btn" data-cpno="1">取消</button><button class="btn pri" data-cpok="1" ${after<0?'disabled':''}>確定購買</button></div>`,bt=>{if(bt.dataset.cpno){cashPend=null;return render()}if(bt.dataset.cpok){const g=cashPend.go;cashPend=null;render();g()}});return}
     if(cashTab==='item')body=`<div class="list">${D.CASH.map(it=>{const p=D.cashPrice(it);return `<div class="item"><div><div class="nm">${it.n}</div><div class="ds">${MATD[it.mat]||''} · 現有 ${(P.mat||{})[it.mat]||0}</div></div><div class="row" style="margin:0;gap:4px"><button class="btn pri sm" data-buy="${it.id}" data-n="1" ${(P.dia||0)<p?'disabled':''}>${p} 💎</button><button class="btn sm" data-buy="${it.id}" data-n="5" ${(P.dia||0)<p*5?'disabled':''}>×5（${p*5} 💎）</button></div></div>`}).join('')}</div>
       <p class="keys">神話強化石不在商城販售，只能打倒深海 Boss 取得。</p>`;
     else if(cashTab==='look')body=cashLookBody();
@@ -2195,13 +2219,14 @@ function openCash(){const render=()=>{let body='';
       <div class="row"><button class="btn" data-wd="1">👗 衣櫃</button><button class="btn" data-close="1">關閉</button></div>`,bt=>{const d=bt.dataset;if(d.wd){closePop();return openWardrobe()}
       if(d.ct){cashTab=d.ct;tryOn={};return render()}
       if(d.lk2){lookK=d.lk2;return render()}if(d.try){const it=D.COS[d.try];tryOn={...tryOn,[it.k]:d.try};return render()}if(d.untry){tryOn={};return render()}
-      if(d.cb){const it=D.COS[d.cb],p=D.cashPrice(it);if(!confirm2(d,`確定花 ${p} 💎 購買「${it.n}」（永久）？`))return;bt.disabled=true;sock.emit('cosBuy',{id:d.cb},r=>{if(!r||!r.ok){toast(r&&r.msg||'購買失敗');return render()}applyMe(r.me);delete tryOn[it.k];toast(`買到了「${it.n}」，已經穿上！`);ui();render()});return}
-      if(d.gc){const n=+d.gc,cost=(n===10?D.GACHA.price10:D.GACHA.price1)*D.CASHMUL;if(!confirm2(d,`確定花 ${cost} 💎 轉蛋 ${n} 次？`))return;bt.disabled=true;
+      if(d.cb){const it=D.COS[d.cb],p=D.cashPrice(it);cashPend={cost:p,html:`購買外觀「<b>${esc(it.n)}</b>」（${D.COSK[it.k]}，永久）`,go:()=>sock.emit('cosBuy',{id:d.cb},r=>{if(!r||!r.ok){toast(r&&r.msg||'購買失敗');return render()}applyMe(r.me);delete tryOn[it.k];toast(`買到了「${it.n}」，已經穿上！`);ui();render()})};return render()}
+      if(d.cball){const ids=Object.values(tryOn).filter(id=>!(P.cos||[]).includes(id)),cost=ids.reduce((a,id)=>a+D.cashPrice(D.COS[id]),0);if(!ids.length)return;
+        cashPend={cost,html:`一次購買試穿中的 <b>${ids.length}</b> 件外觀（永久）：<br>${ids.map(id=>`・${esc(D.COS[id].n)}（${D.COSK[D.COS[id].k]}）${D.cashPrice(D.COS[id])} 💎`).join('<br>')}`,go:async()=>{let ok=0,last=null;for(const id of ids){const r=await new Promise(res=>sock.emit('cosBuy',{id},res));if(!r||!r.ok){toast(r&&r.msg||'購買失敗');break}last=r;ok++;delete tryOn[D.COS[id].k]}if(last)applyMe(last.me);if(ok)toast(`買好了 ${ok} 件外觀，已經穿上！`);ui();render()}};return render()}
+      if(d.gc){const n=+d.gc,cost=(n===10?D.GACHA.price10:D.GACHA.price1)*D.CASHMUL;if(!d.go1){cashPend={cost,html:`轉蛋 <b>${n}</b> 次`,go:()=>{const b2=$(`#popBody [data-gc="${n}"]`);if(b2){b2.dataset.go1='1';b2.click()}}};return render()}bt.disabled=true;
         sock.emit('gacha',{n},r=>{if(!r||!r.ok){toast(r&&r.msg||'失敗');return render()}applyMe(r.me);ui();render();const box=$('#gcRes');if(!box)return;
           box.innerHTML=`<div class="gcres">${r.res.map((x,i)=>{const nm=x.cos?D.COS[x.cos].n:`${D.MATN[x.mat]} ×${x.q}`,cls=x.g===2?'leg':x.g===1?'rare':'';return `<div class="gci ${cls}" style="animation-delay:${i*.12}s">${x.g===2?'🌟':x.g===1?'💜':'📦'} ${esc(nm)}${x.dup?'<br><span class="ds">（重複，改送高級加成卷軸 ×2）</span>':''}</div>`}).join('')}</div>`;
           if(r.res.some(x=>x.g===2))toast('🌟 恭喜抽中傳說級外觀！');})}
-      if(d.buy){const it=D.CASH.find(x=>x.id===d.buy),cost=D.cashPrice(it)*(+d.n);if(!confirm2(d,`確定花 ${cost} 💎 購買「${it.n}」×${d.n}？`))return;bt.disabled=true;
-        sock.emit('cashBuy',{id:d.buy,n:+d.n},r=>{if(!r||!r.ok){toast(r&&r.msg||'購買失敗');return render()}applyMe(r.me);toast(`買好了！「${it.n}」×${d.n} 已放進背包`);ui();render()})}});
+      if(d.buy){const it=D.CASH.find(x=>x.id===d.buy),cost=D.cashPrice(it)*(+d.n),n=+d.n;cashPend={cost,html:`購買道具「<b>${esc(it.n)}</b>」×${n}`,go:()=>sock.emit('cashBuy',{id:d.buy,n},r=>{if(!r||!r.ok){toast(r&&r.msg||'購買失敗');return render()}applyMe(r.me);toast(`買好了！「${it.n}」×${n} 已放進背包`);ui();render()})};return render()}});
     const cv=$('#dollCv');if(cv)paintDoll(cv,{...P,wear:{...(P.wear||{}),...tryOn}})};render()}
 
 // 角色改名：第一次免費，之後每次 50,000 金幣
@@ -2311,7 +2336,7 @@ $('#gmBtn').onclick=()=>{if(P&&$('#pop').hidden)openGM()};
 $('#acctBtn').onclick=()=>{if($('#pop').hidden)openAcct()};$('#acctBtn2').onclick=()=>openAcct();$('#logoutBtn').onclick=()=>logout();$('#aRecover').onclick=()=>openRecover();
 $('#skBtn').onclick=()=>{if(P&&$('#pop').hidden)openSkills()};
 $('#apBtn').onclick=()=>{if(P&&$('#pop').hidden)openAP()};
-$('#petBtn').onclick=()=>{if(P&&$('#pop').hidden)openPet()};$('#mapBtn').onclick=()=>{if(P&&$('#pop').hidden)openWorldMap()};$('#bagBtn').onclick=()=>{if(P&&$('#pop').hidden)openBag()};$('#gearBtn2').onclick=()=>{if(P&&$('#pop').hidden)openGear()};$('#cashBtn').onclick=()=>{if(P&&$('#pop').hidden)openCash()};
+$('#petBtn').onclick=()=>{if(P&&$('#pop').hidden)openPet()};$('#mapBtn').onclick=()=>{if(P&&$('#pop').hidden)openWorldMap()};$('#keyBtn').onclick=()=>{if($('#pop').hidden)openKeys()};kbBuild();$('#bagBtn').onclick=()=>{if(P&&$('#pop').hidden)openBag()};$('#gearBtn2').onclick=()=>{if(P&&$('#pop').hidden)openGear()};$('#cashBtn').onclick=()=>{if(P&&$('#pop').hidden)openCash()};
 function chatLog(html){const l=$('#log');const p=document.createElement('p');p.innerHTML=html;l.appendChild(p);while(l.children.length>60)l.firstChild.remove();l.scrollTop=l.scrollHeight}
 $('#chatForm').onsubmit=e=>{e.preventDefault();const t=$('#chatIn').value.trim();if(t&&sock)sock.emit('chat',{t});$('#chatIn').value='';$('#chatIn').blur()};
 $('#chatIn').addEventListener('keydown',e=>{if(e.key==='Escape'){$('#chatIn').value='';$('#chatIn').blur()}});
@@ -2431,7 +2456,7 @@ function connect(){if(sock){sock.removeAllListeners();sock.disconnect()}showPane
   sock.on('heal',d=>{if(!P||P.dead)return;P.hp=Math.min(P.max.hp,P.hp+d.hp);if(Math.random()<.35)num(P.x+8,P.y-30,'+'+d.hp,'heal');ui()});
   sock.on('mat',d=>{if(!P)return;let k2=0;for(const [k,v] of Object.entries(d)){setTimeout(()=>num(P.x,P.y-52-k2*0,`${D.MATN[k]} +${v}`,'exp','#ffd23f'),k2*250);k2++}if(d.luck2||d.s3||d.nodown)toast(`獲得 ${Object.entries(d).map(([k,v])=>D.MATN[k]+' ×'+v).join('、')}`)});
   sock.on('gain',d=>{if(!P)return;num(P.x,P.y-42,`經驗 +${d.exp}`,'exp');if(d.up){fx.push({t:'lvup',x:P.x,y:P.y,life:90});
-    if(d.lv>=D.capOf(P)){const cp=D.capOf(P);toast(cp>=D.MAXTOP?`恭喜達到滿等 Lv ${cp}！`:cp>=100?`恭喜達到 Lv ${cp}！打倒暗黑神殿的黑龍王可以突破到 Lv ${D.MAXTOP}`:`恭喜達到 Lv ${MAXLV}！打倒天空聖域的天穹泰坦可以突破到 Lv ${D.MAXLV2}`)}else if(d.lv>=D.PETLV&&d.lv-d.up<D.PETLV)toast(`Lv ${D.PETLV}！寵物系統解鎖，點「寵物」挑一隻夥伴`);else if(d.newJob)toast(`Lv ${d.lv}！可以轉職了，回像素村找你的師傅`);else if(d.lv===3)toast(`學會了新技能「${SK[P.cls].s2.n}」！按 C 使用`);else toast(`升級！Lv ${d.lv}　獲得 ${D.APL*d.up} 能力點數（按「能力」分配）`)}});
+    if(d.lv>=D.capOf(P)){const cp=D.capOf(P);toast(cp>=D.MAXTOP?`恭喜達到滿等 Lv ${cp}！`:cp>=100?`恭喜達到 Lv ${cp}！打倒暗黑神殿的黑龍王可以突破到 Lv ${D.MAXTOP}`:`恭喜達到 Lv ${MAXLV}！打倒天空聖域的天穹泰坦可以突破到 Lv ${D.MAXLV2}`)}else if(d.lv>=D.PETLV&&d.lv-d.up<D.PETLV)toast(`Lv ${D.PETLV}！寵物系統解鎖，點「寵物」挑一隻夥伴`);else if(d.newJob)toast(`Lv ${d.lv}！可以轉職了，回像素村找你的師傅`);else if(d.lv===3)toast(`學會了新技能「${SK[P.cls].s2.n}」！按 ${KL('s2')} 使用`);else toast(`升級！Lv ${d.lv}　獲得 ${D.APL*d.up} 能力點數（按「能力」分配）`)}});
   sock.on('me',m=>{const up=P&&m&&m.lv>P.lv;applyMe(m);if(up){P.hp=P.max.hp;P.mp=P.max.mp;ui()}});
   sock.on('lvup',d=>{const o=others.get(d.id);if(o)fx.push({t:'lvup',who:o,x:o.x,y:o.y,life:90})});
   sock.on('cast',d=>{const o=others.get(d.id);if(!o)return;o.x=d.x;o.y=d.y;o.f=d.f;o.revOk=!!d.r;doSkill(d.k,o)});

@@ -131,14 +131,14 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
       if (tp && tp.fakeT > Date.now()) { m.aggro = 0; m.target = null; }   // 戰五渣裝死：怪物失去目標
       // 仇恨中的小怪可以追出自己的區域（最多 LEASH 像素）；目標跑太遠就放棄，走回原本的區域
       if (tp && !d.boss && (tp.x < m.a - LEASH - 160 || tp.x > m.b + LEASH + 160)) { m.aggro = 0; m.target = null; }
-      if (tp && !tp.dead && m.aggro && Math.abs(tp.y - seg.y) < 60) { m.f = tp.x < m.x ? -1 : 1; m.vx = d.spd * 1.5 * m.f; }
+      if (tp && !tp.dead && m.aggro && Math.abs(tp.y - seg.y) < 60) { m.f = tp.x < m.x ? -1 : 1; m.vx = (m.fight ? Math.max(d.spd * 1.5, 1.1) : d.spd * 1.5) * m.f; if (m.fight && Math.abs(tp.x - m.x) < m.w / 2) m.vx = 0; }
       else if (home && !d.boss) { m.vx = d.spd * home; m.f = home; m.think = ri(60, 120); }
       else if ((m.think -= 2) <= 0) { m.think = ri(60, 180); const r = Math.random(); m.vx = r < .3 ? 0 : d.spd * (Math.random() < .5 ? -1 : 1); if (m.vx) m.f = Math.sign(m.vx); }
       m.x += m.vx * 2 * (m.slow > 0 ? .5 : 1);
     }
     const lsh = d.boss ? 0 : LEASH; let lo = Math.max(seg.x1 + m.w / 2, m.a - lsh), hi = Math.min(seg.x2 - m.w / 2, m.b + lsh);
     if (!m.aggro && !d.boss) { if (m.x >= m.a) lo = Math.max(lo, m.a); if (m.x <= m.b) hi = Math.min(hi, m.b); }   // 沒在追人：回到區域後就不再走出去
-    if (m.fight) { lo = Math.max(lo, m.fight.x1 + m.w / 2); hi = Math.min(hi, m.fight.x2 - m.w / 2); }
+    if (m.fight) { lo = Math.max(seg.x1 + m.w / 2, m.fight.x1 + m.w / 2); hi = Math.min(seg.x2 - m.w / 2, m.fight.x2 - m.w / 2); }   // 挑戰中：Boss 可以走遍整個空氣牆範圍
     m.x = clamp(m.x, lo, hi); if ((m.x <= lo + .1 || m.x >= hi - .1) && m.vx) { m.vx = -m.vx; m.f = Math.sign(m.vx); }
     if (!m.frozen) {
       if (m.hop < 0 || m.vy) { for (let k = 0; k < 2; k++) { m.vy += G * .8; m.hop += m.vy; } if (m.hop >= 0) { m.hop = 0; m.vy = 0; if (m.stomping) { m.stomping = 0; ns.to(w.room).emit('stomp', { i: m.i, x: m.x, atk: bossAtk(m, d.atk * 1.2) }); } } }
@@ -218,7 +218,7 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
     if (m.warn > 0) { m.vx = 0; if ((m.warn -= 1) <= 0) { if (m.pend === 'charge') m.dash = 12; else if (m.pend === 'leap') { m.leap = 12; m.vy = -4.2; m.hop = -.01; m.pend = null; } } return; }
     if (m.leap > 0) { m.leap--; m.x += (m.ltx - m.x) / Math.max(1, m.leap); m.vx = 0; return; }
     if (m.dash > 0) {
-      m.dash--; const seg = D.MAPS[m.mi].seg[m.seg], lo = Math.max(seg.x1 + m.w / 2, m.a), hi = Math.min(seg.x2 - m.w / 2, m.b);
+      m.dash--; const seg = D.MAPS[m.mi].seg[m.seg], lo = m.fight ? Math.max(seg.x1 + m.w / 2, m.fight.x1 + m.w / 2) : Math.max(seg.x1 + m.w / 2, m.a), hi = m.fight ? Math.min(seg.x2 - m.w / 2, m.fight.x2 - m.w / 2) : Math.min(seg.x2 - m.w / 2, m.b);
       m.x = clamp(m.x + m.f * 7, lo, hi); m.vx = 0; return;
     }
     if (!m.aggro || m.frozen || m.hop < 0 || (m.stomp -= rage ? 3 : 2) > 0) return;
@@ -229,8 +229,8 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
     const ev = { i: m.i, k, n: (d.skn && d.skn[k]) || '', x: Math.round(m.x), y: seg.y, f: m.f, atk, rage: rage ? 1 : 0 };
     if (k === 'slam') { m.vy = -4.5; m.hop = -.01; m.stomping = 1; return; }
     // 每隻 Boss 的 3 招都是牠獨有的；預警時間明顯、範圍收斂，看到提示就來得及躲
-    const near = [...w.players.values()].filter(p => !p.dead && Math.abs(p.x - m.x) < 320 && (!m.fight || m.fight.u.has(p.uid)));
-    const lo = Math.max(seg.x1 + m.w / 2, m.a), hi = Math.min(seg.x2 - m.w / 2, m.b);
+    const near = [...w.players.values()].filter(p => !p.dead && (m.fight ? m.fight.u.has(p.uid) : Math.abs(p.x - m.x) < 320));   // 挑戰中：瞄準空氣牆內所有參戰者
+    const lo = m.fight ? Math.max(seg.x1 + m.w / 2, m.fight.x1 + m.w / 2) : Math.max(seg.x1 + m.w / 2, m.a), hi = m.fight ? Math.min(seg.x2 - m.w / 2, m.fight.x2 - m.w / 2) : Math.min(seg.x2 - m.w / 2, m.b);
     if (k === 'rain') {          // 隕石雨：每位玩家附近一顆＋Boss 周圍兩顆
       const xs = []; for (const p of near) xs.push(Math.round(clamp(p.x + rnd(-30, 30), 10, D.WW - 10)));
       for (let j = 0; j < (rage ? 3 : 2); j++) xs.push(Math.round(clamp(m.x + rnd(-150, 150), 10, D.WW - 10)));
