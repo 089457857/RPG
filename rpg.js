@@ -79,7 +79,7 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
   setInterval(() => {
     const now0 = Date.now();
     for (const w of allWorlds()) {
-      if (!w.players.size) { for (const m of w.mons) if (D.MON[m.t].boss && !m.dead && m.hp < m.max) bossRegen(w, m, D.MON[m.t], now0, false); continue; }
+      if (!w.players.size) { for (const m of w.mons) { if (m.dead && m.reAt && now0 >= m.reAt) stepMon(w, m); else if (D.MON[m.t].boss && !m.dead && m.hp < m.max) bossRegen(w, m, D.MON[m.t], now0, false); } continue; }
       for (const m of w.mons) stepMon(w, m);
       for (const [id, d] of w.drops) if (Date.now() > d.until) { w.drops.delete(id); ns.to(w.room).emit('dgone', { id }); }
     }
@@ -118,7 +118,7 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
   const monMask = (m, now) => (m.frozen > 0 ? ({ fz: 1, pz: 2, st: 4 }[m.ccK] || 1) : 0) | (m.root > 0 ? 8 : 0) | (m.slow > 0 ? 16 : 0) | (m.bn && now <= m.bn.until ? 32 : 0) | (m.ps && now <= m.ps.until ? 64 : 0) | (m.dark ? 128 : 0);
   function stepMon(w, m) {
     const d = D.MON[m.t];
-    if (m.dead) { if (d.trial || d.rival) return; m.dead--; if (m.dead <= 0 && m.el) { const e = mkElite(m.mi, m.i); for (const k of Object.keys(m)) delete m[k]; Object.assign(m, e); ns.to(w.room).emit('elite', elitePub(m)); ns.to(w.room).emit('sys', { t: `★ 菁英「${D.MON[m.t].name}」出現了！` }); return; } if (m.dead <= 0) { Object.assign(m, mkMon(m.sp, m.i, m.mi)); m.dark = 0; m.fight = null; rollDark(w, m, true); ns.to(w.room).emit('respawn', { i: m.i, max: m.max, dark: m.dark ? 1 : 0, lv: m.lv, a: m.atk }); } return; }
+    if (m.dead) { if (d.trial || d.rival) return; if (m.reAt) { if (Date.now() < m.reAt) return; m.dead = 0; m.reAt = 0; } else m.dead--; if (m.dead <= 0 && m.el) { const e = mkElite(m.mi, m.i); for (const k of Object.keys(m)) delete m[k]; Object.assign(m, e); ns.to(w.room).emit('elite', elitePub(m)); ns.to(w.room).emit('sys', { t: `★ 菁英「${D.MON[m.t].name}」出現了！` }); return; } if (m.dead <= 0) { Object.assign(m, mkMon(m.sp, m.i, m.mi)); m.dark = 0; m.fight = null; rollDark(w, m, true); ns.to(w.room).emit('respawn', { i: m.i, max: m.max, dark: m.dark ? 1 : 0, lv: m.lv, a: m.atk }); } return; }
     // 30Hz 模擬，速度 ×2 對齊瀏覽器的 60Hz
     if (m.hurt > 0) m.hurt -= 2; if (m.aggro > 0) m.aggro -= 2;
     const seg = D.MAPS[m.mi].seg[m.seg];
@@ -290,7 +290,7 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
       return;
     }
     const fightU = m.fight ? new Set(m.fight.u) : null;   // Boss 戰的參戰者（含輔助）
-    m.dead = d.boss ? 30 * D.BOSSRESPAWN : m.el ? 30 * ri(...D.ELITE.re) : 30 * D.MOBRESPAWN; m.hp = 0; if (m.fight) fightEnd(w, m, 'win');
+    if (d.boss || m.el) { m.dead = 1; m.reAt = Date.now() + 1000 * (d.boss ? D.BOSSRESPAWN : ri(...D.ELITE.re)); } else m.dead = 30 * D.MOBRESPAWN;   // Boss／菁英：真實時間倒數（沒人在地圖也照算） m.hp = 0; if (m.fight) fightEnd(w, m, 'win');
     ns.to(w.room).emit('kill', { i: m.i });
     const y = D.MAPS[m.mi].seg[m.seg].y, now = Date.now(), news = [];
     const add = (t, v, dx) => { const id = w.dseq++; const dr = { id, t, v, x: clamp(m.x + dx, 10, D.WW - 10), y, until: now + 25000, fy: y - m.w * .5 }; w.drops.set(id, dr); news.push(dr); };
@@ -487,6 +487,8 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
       w = world || worlds[mi]; pl.x = x ?? D.MAPS[mi].start; pl.y = D.GY; pl.gy = null; pl.dead = 0; pl.pdot = null; pl.pcc = null; if (D.MAPS[mi].trial && pl.awT) { pl.awT = 0; pl.awCd = Date.now() + D.AWK.cd; }
       // 同一個帳號只留一個連線在世界裡
       for (const w2 of allWorlds()) w2.players.delete(uid);
+      { const c0 = char(uid); if (c0 && !world) { let fresh = 0; if (!c0.seen) { c0.seen = D.MAPINFO.map((x, i) => i).filter(i => D.MAPINFO[i].hi && D.MAPINFO[i].hi <= c0.lv); fresh = 1; }   // 舊角色：比自己等級低的地圖當作去過
+        if (!c0.seen.includes(mi)) { c0.seen.push(mi); ns.to('u:' + uid).emit('seen', { mi }); } if (fresh) setTimeout(() => pushMe(uid), 50); } }
       w.players.set(uid, pl); socket.join(w.room);
       if (isPvp(w)) { const st = D.stats(char(uid)); pl.pmax = st.hp * D.PVPHP; pl.php = pl.pmax; pl.prot = Date.now() + 2500; pl.hpPct = 100; }
       else { pl.php = null; }

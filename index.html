@@ -176,6 +176,22 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
 .ptab{width:100%;border-collapse:collapse;font-size:12px}.ptab td,.ptab th{border-bottom:1px solid #ffffff1c;padding:4px 6px;text-align:left}.ptab td:last-child,.ptab th:last-child{text-align:right}
 .gcres{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin:6px 0}.gci{background:#10142a;border:2px solid #ffffff1c;border-radius:10px;padding:8px;font-size:12px;font-weight:800;animation:gcpop .4s both}
 .gci.rare{border-color:#c9a6ff;box-shadow:0 0 12px #c9a6ff66}.gci.leg{border-color:#ffd23f;box-shadow:0 0 18px #ffd23faa;background:#2a2410}@keyframes gcpop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+#mmBtn{position:absolute;right:8px;top:8px;z-index:5;font:700 12px "Noto Sans TC",sans-serif;color:#fff;background:#000a;border:1px solid #fff4;border-radius:8px;padding:4px 10px;min-height:28px;cursor:pointer}
+body.fs #mmBtn{top:62px}
+.wm{display:grid;gap:12px;max-height:62vh;overflow:auto;padding-right:4px}
+.wm .rg{border:1px solid #ffffff22;border-radius:12px;padding:10px 12px;background:#ffffff08}
+.wm .rg h3{margin:0 0 2px;font-size:16px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.wm .rg h3 small{color:#9fb3d8;font-weight:500;font-size:12px}
+.wm .nt{color:#9fb3d8;font-size:12px;margin:0 0 8px}
+.wm .ly{display:grid;grid-template-columns:3.2em repeat(3,minmax(0,1fr));gap:6px;align-items:stretch;margin-top:6px}.wm .ly.one{grid-template-columns:3.2em repeat(5,minmax(0,1fr))}
+.wm .ly>b{font-size:12px;color:#9fb3d8;align-self:center}
+.wm .c{font:inherit;text-align:left;border-radius:9px;border:1px solid #ffffff26;background:#141a33;color:#e8ecff;padding:6px 8px;min-height:48px;cursor:pointer;position:relative}
+.wm .c .n{display:block;font-weight:800;font-size:13px;line-height:1.25}.wm .c .l{display:block;font-size:11px;color:#9fb3d8}
+.wm .c.un{background:#0c1022;color:#7d86a8}.wm .c.bo{border-color:#ff6a6a88}.wm .c.cur{border:2px solid #ffd23f;box-shadow:0 0 10px #ffd23f66}
+.wm .c.sel{outline:2px solid #7fd3ff}
+.wm .c .pt{display:inline-block;font-size:10px;background:#3ddc84;color:#05210f;border-radius:6px;padding:0 4px;margin:2px 2px 0 0;font-weight:800}
+.wm .c .me{position:absolute;right:4px;top:3px;font-size:10px;color:#ffd23f;font-weight:900}
+.wmd{margin-top:10px;border-radius:10px;background:#0f1430;border:1px solid #ffffff22;padding:10px 12px;font-size:13px;min-height:58px}
+.wmd b{font-size:15px}.wm .lk{color:#ff8a8a;font-size:12px}
 </style>
 </head>
 <body>
@@ -187,7 +203,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
   <div class="top"><h1>屁眼王國大冒險</h1><span class="netinfo" id="net">連線中…</span></div>
   <p class="sub">連線版 2D 橫向捲軸打怪：和朋友在同一張地圖一起打怪，一起出手的人都分得到經驗。從戰五渣開始，10 級拜師選職業，25、40、55、70 級轉職，組隊挑戰虛空之主搶傳說武器。</p>
   <div class="frame">
-    <div class="screen" id="screen">
+    <div class="screen" id="screen"><button type="button" id="mmBtn" aria-expanded="false">小地圖 ▾</button>
       <canvas id="cv"></canvas>
       <div class="ov" id="title">
         <div class="panel" id="authPanel" hidden>
@@ -235,7 +251,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
         <div class="b xp"><i id="uXp"></i><span id="uXpT"></span></div>
       </div>
       <button class="btn sm menub" id="menuBtn" type="button" aria-expanded="false" aria-label="選單">☰</button>
-      <div class="inv"><span class="g" id="uGold">0</span><span class="g" id="uDia" style="color:#7fd3ff">0 💎</span><button class="slot" type="button" id="potSlot" aria-label="喝紅藥水"><b id="uPot">0</b>紅藥 A</button><button class="slot" type="button" id="ethSlot" aria-label="喝藍藥水"><b id="uEth">0</b>藍藥 S</button><button class="slot" type="button" id="homeSlot" aria-label="回城卷軸"><b id="uHome">0</b>回城 H</button><button class="btn sm" id="pvpBtn">PVP</button><button class="btn sm" id="ptBtn">隊伍</button><button class="btn sm" id="skBtn">技能</button><button class="btn sm" id="apBtn">能力<span class="badge" id="apBadge" hidden></span></button><button class="btn sm" id="bagBtn">背包</button><button class="btn sm" id="gearBtn2">裝備</button><button class="btn sm" id="cashBtn">💎 商城</button><button class="btn sm" id="petBtn">寵物</button><button class="btn sm" id="infoBtn">角色</button><button class="btn sm" id="fsBtn">全螢幕</button><button class="btn sm" id="resetBtn">換角</button><button class="btn sm" id="acctBtn">帳號</button><button class="btn sm" id="gmBtn" style="display:none">GM</button><span class="pwa-tip" id="pwaTip">想要沒有網址列的全螢幕？用 Safari／Chrome 開啟後選「加入主畫面」，從桌面圖示進入遊戲。</span></div>
+      <div class="inv"><span class="g" id="uGold">0</span><span class="g" id="uDia" style="color:#7fd3ff">0 💎</span><button class="slot" type="button" id="potSlot" aria-label="喝紅藥水"><b id="uPot">0</b>紅藥 A</button><button class="slot" type="button" id="ethSlot" aria-label="喝藍藥水"><b id="uEth">0</b>藍藥 S</button><button class="slot" type="button" id="homeSlot" aria-label="回城卷軸"><b id="uHome">0</b>回城 H</button><button class="btn sm" id="mapBtn">地圖</button><button class="btn sm" id="pvpBtn">PVP</button><button class="btn sm" id="ptBtn">隊伍</button><button class="btn sm" id="skBtn">技能</button><button class="btn sm" id="apBtn">能力<span class="badge" id="apBadge" hidden></span></button><button class="btn sm" id="bagBtn">背包</button><button class="btn sm" id="gearBtn2">裝備</button><button class="btn sm" id="cashBtn">💎 商城</button><button class="btn sm" id="petBtn">寵物</button><button class="btn sm" id="infoBtn">角色</button><button class="btn sm" id="fsBtn">全螢幕</button><button class="btn sm" id="resetBtn">換角</button><button class="btn sm" id="acctBtn">帳號</button><button class="btn sm" id="gmBtn" style="display:none">GM</button><span class="pwa-tip" id="pwaTip">想要沒有網址列的全螢幕？用 Safari／Chrome 開啟後選「加入主畫面」，從桌面圖示進入遊戲。</span></div>
     </div>
     <div class="chat" id="chat" hidden>
       <div class="log" id="log" aria-live="polite"></div>
@@ -312,7 +328,7 @@ const others=new Map();let sock=null,myId=null,myName='',ready=false,hitQ=[],onl
 const K={};
 function applyMe(m){if(!m)return;SPD=SPD0*(m.pet==='baihu'?1.2:1);const keep=P?{hp:P.hp,mp:P.mp}:null;
   if(!P)P={x:MAPS[m.map||0].start,y:GY,vx:0,vy:0,f:1,ground:true,rope:null,inv:0,cd:{atk:0,s1:0,s2:0,s3:0,s4:0,s5:0,s6:0},act:0,actK:'',drop:0,walk:0,dead:0,clone:0,mount:0,bf:{rage:0,bless:0,wing:0,shield:0}};
-  for(const k of ['awk','ag','cap','nm','rnN','gm','cls','lv','exp','gold','pot','eth','base','job','wep','arm','map','pet','ap','st','slots','mounts','mnt','own','shopW','shopA','lookW','lookA','elem','enh','mat','helm','cape','dia','cos','pity','wear','slain','guide','gmOk','walked','items','eggK','eggQ','frV'])P[k]=m[k];
+  for(const k of ['awk','ag','cap','nm','rnN','gm','cls','lv','exp','gold','pot','eth','base','job','wep','arm','map','pet','ap','st','slots','mounts','mnt','own','shopW','shopA','lookW','lookA','elem','enh','mat','helm','cape','dia','cos','pity','wear','slain','guide','gmOk','walked','items','eggK','eggQ','frV','seen'])P[k]=m[k];
   $('#gmBtn').style.display=m.gmOk?'':'none';
   P.max=m.max||D.stats(P);P.hp=keep?Math.min(keep.hp,P.max.hp):P.max.hp;P.mp=keep?Math.min(keep.mp,P.max.mp):P.max.mp;ui()}
 
@@ -1772,6 +1788,39 @@ function drawWorld(){const ox=cam.x,oy=cam.y,pal=curPal();
     if(pal.fx==='bubble'){for(const q of parts){q.x+=q.vx+Math.sin((q.l+q.y)/18)*.25;q.y+=q.vy;q.l--;const sz=q.l%3?2:3;R(q.x,q.y,sz,sz,'#e8fcffb0');R(q.x+1,q.y+1,1,1,'#7fd3ff')}parts=parts.filter(q=>q.l>0&&q.y>-10&&q.y<IH+10);return}
     for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.l--;R(q.x,q.y,pal.fx==='snow'?2:1,pal.fx==='snow'?2:2,pal.fx==='snow'?'#ffffff':(q.l%20<10?(pal.fxc||['#ffb34d'])[0]:(pal.fxc||[0,'#ff6a2a'])[1]))}parts=parts.filter(q=>q.l>0&&q.y>-10&&q.y<IH+10)}}
 
+
+// ---- 世界地圖與小地圖（2026-11-29） ----
+const shortNm=mi=>{const n=MAPS[mi].name;const i=n.indexOf('・');return i>=0?n.slice(i+1):n};
+const seenMap=mi=>!!(P&&((P.seen||[]).includes(mi)||MAPS[mi].town||mi===MI));
+function wmDetail(mi){const I=D.MAPINFO[mi],sn=seenMap(mi),rg=D.WORLD.find(r=>r.maps.some(l=>l.includes(mi)));
+  const lv=I.hi?`建議 Lv ${I.lo}～${I.hi}`:'村莊（安全區）';const mates=party?party.members.filter(m=>m.uid!==myId&&m.mi===mi).map(m=>esc(m.name)):[];
+  return `<b>${sn?esc(MAPS[mi].name):'？？？'}</b>　<span style="color:#ffd23f">${lv}</span>${mi===MI?'　<span style="color:#ffd23f">📍 你在這裡</span>':''}<br>`+
+   (I.mobs.length?`怪物：${sn?I.mobs.map(esc).join('、'):'去過才知道'}<br>`:'')+(I.boss?`Boss：${sn?esc(I.boss.n)+' Lv '+I.boss.lv:'有 Boss，但你還沒見過'}<br>`:'')+(mates.length?`隊友在這裡：${mates.join('、')}<br>`:'')+
+   `<span style="color:#9fb3d8">怎麼去：${esc(rg?rg.note:'')}</span>`}
+function openWorldMap(){let sel=MI;
+  const cell=mi=>{const I=D.MAPINFO[mi],sn=seenMap(mi),pts=party?party.members.filter(m=>m.uid!==myId&&m.mi===mi):[];
+    return `<button class="c${sn?'':' un'}${I.boss?' bo':''}${mi===MI?' cur':''}${mi===sel?' sel':''}" data-wm="${mi}">${mi===MI?'<span class="me">📍</span>':''}<span class="n">${sn?esc(shortNm(mi)):'？？？'}${I.boss?' 👑':''}</span><span class="l">${I.hi?`Lv ${I.lo}～${I.hi}`:'村莊'}</span>${pts.map(m=>`<span class="pt">${esc(m.name).slice(0,4)}</span>`).join('')}</button>`};
+  const body=()=>`<h2>🗺️ 世界地圖</h2><p class="sub" style="margin:0 0 8px">黃框是你現在的位置，綠色標籤是隊友，👑 是有 Boss 的地圖。沒去過的地圖會顯示「？？？」。地圖只能看，不能傳送，路要自己走。</p>
+   <div class="wm">${D.WORLD.map(r=>{const lk=r.gate&&!(P.slain||{})[r.gate]&&!P.gmOk,all=r.maps.flat().filter(i=>D.MAPINFO[i].hi),lo=all.length?Math.min(...all.map(i=>D.MAPINFO[i].lo)):0,hi=all.length?Math.max(...all.map(i=>D.MAPINFO[i].hi)):0;
+     return `<div class="rg"><h3>${esc(r.n)}${r.v!=null&&r.v!==r.maps[0][0]?`<small>村莊：${esc(MAPS[r.v].name)}</small>`:''}${hi?`<small>Lv ${lo}～${hi}</small>`:''}${lk?'<span class="lk">🔒 還沒開啟</span>':''}</h3><p class="nt">${esc(r.note)}</p>${r.v!=null&&r.v!==r.maps[0][0]?`<div class="ly one"><b>村莊</b>${cell(r.v)}</div>`:''}
+       ${r.maps.map((l,i)=>`<div class="ly${l.length>3?' one':''}"><b>${r.maps.length>1&&l.length===3?`第 ${i+1} 層`:r.maps.length>1?'小徑':''}</b>${l.map(cell).join('')}</div>`).join('')}</div>`}).join('')}</div>
+   <div class="wmd" id="wmd">${wmDetail(sel)}</div><div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn" data-close="1">關閉</button></div>`;
+  openPop(body(),bt=>{if(bt.dataset.wm==null)return;sel=+bt.dataset.wm;const sc=$('#popBody .wm').scrollTop;$('#popBody').innerHTML=body();$('#popBody .wm').scrollTop=sc});
+  setTimeout(()=>{const c=$('#popBody .c.cur');if(c)c.scrollIntoView({block:'center'})},30)}
+let mmOn=false;try{mmOn=localStorage.getItem('pyan-mm')==='1'}catch(e){}
+function mmSync(){const b=$('#mmBtn');if(!b)return;b.textContent=mmOn?'小地圖 ▴':'小地圖 ▾';b.setAttribute('aria-expanded',mmOn?'true':'false')}
+$('#mmBtn').onclick=e=>{e.stopPropagation();mmOn=!mmOn;try{localStorage.setItem('pyan-mm',mmOn?'1':'0')}catch(x){}mmSync()};mmSync();
+function drawMini(){if(!mmOn||!P||!MAPS[MI])return;const M=MAPS[MI],segs=M.seg||[],ww=Math.max(...segs.map(s=>s.x2),WW),mw=Math.min(200,Math.round(SW*.32)),mh=Math.round(mw*.36),x0=SW-mw-8,fs=document.body.classList.contains('fs'),y0=(fs?62:8)+34;
+  const X=x=>x0+6+(x/ww)*(mw-12),ys=segs.map(s=>s.y),yMin=Math.min(...ys,GY-140),Y=y=>y0+16+((y-yMin)/Math.max(1,GY-yMin))*(mh-24);
+  ctx.save();ctx.globalAlpha=.88;ctx.fillStyle='#0b1020';ctx.fillRect(x0,y0,mw,mh);ctx.globalAlpha=1;ctx.strokeStyle='#ffffff44';ctx.lineWidth=1;ctx.strokeRect(x0+.5,y0+.5,mw-1,mh-1);
+  ctx.font='700 10px "Noto Sans TC",sans-serif';ctx.textAlign='left';ctx.fillStyle='#cfd6f5';ctx.fillText(shortNm(MI),x0+6,y0+11);
+  ctx.strokeStyle='#8fa0c8';ctx.lineWidth=2;for(const s of segs){ctx.beginPath();ctx.moveTo(X(s.x1),Y(s.y));ctx.lineTo(X(s.x2),Y(s.y));ctx.stroke()}
+  ctx.strokeStyle='#c8a06a';ctx.lineWidth=1;for(const r of ROPES){ctx.beginPath();ctx.moveTo(X(r.x),Y(r.y1));ctx.lineTo(X(r.x),Y(r.y2));ctx.stroke()}
+  const dot=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(X(x),Y(y)-2,r,0,7);ctx.fill()};
+  for(const pt of M.portals||[])dot(pt.x,GY,3.5,'#b46aff');for(const n of npcsHere())dot(n.x,n.y||GY,2.5,'#ffd23f');
+  for(const m of mons){if(m.dead)continue;const d=MON[m.t];if(d.boss)dot(m.x,m.y,4,'#ff4d4d');else if(m.el)dot(m.x,m.y,3,'#ffc93c')}
+  for(const o of others.values())dot(o.x,o.y,2.5,typeof inParty==='function'&&inParty(o.id)?'#3ddc84':'#7fd3ff');
+  dot(P.x,P.y,3.5,'#ffffff');ctx.strokeStyle='#ff5a5a';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(X(P.x),Y(P.y)-2,5.5,0,7);ctx.stroke();ctx.restore()}
 function draw(){drawWorld();ctx.drawImage(buf,0,0,IW*S,IH*S);
   const ox=cam.x,oy=cam.y;ctx.textAlign='center';
   const label=(wx,wy,t,fg,bg)=>{const x=(wx-ox)*S,y=(wy-oy)*S;if(x<-80||x>SW+80)return;ctx.font='700 11px "Noto Sans TC",sans-serif';const w=ctx.measureText(t).width+10;ctx.fillStyle=bg||'#000b';ctx.fillRect(x-w/2,y,w,15);ctx.fillStyle=fg||'#fff';ctx.fillText(t,x,y+11.5)};
@@ -1793,6 +1842,7 @@ function draw(){drawWorld();ctx.drawImage(buf,0,0,IW*S,IH*S);
   for(const m of mons){if(m.dead||!MON[m.t].boss)continue;label(m.x,m.y+6,`Lv${MON[m.t].lv} ${m.dark?'☠ 暗黑':''}${MON[m.t].name}`,m.dark?'#d8a8ff':'#ffd23f');
     if(openBossOk(m)&&!BF[m.i]&&P&&Math.abs(P.x-m.x)<=Math.min(D.bossZone(m.t),m.w/2+70)+30)label(m.x,m.y-m.h-30,TOUCH?'搖桿往上：對話挑戰':'按 ↑ 對話挑戰','#9fffb0');
     else if(BF[m.i]&&!BF[m.i].u.has(myId))label(m.x,m.y-m.h-30,'戰鬥中','#c0c0d0')}
+  drawMini();ctx.textAlign='center';
   {const ar=myArena();if(ar){const left=Math.max(0,ar.left-(performance.now()-ar.t0)),mm=Math.floor(left/60000),ss=Math.floor(left/1000)%60;ctx.textAlign='center';ctx.font='900 15px "Noto Sans TC",sans-serif';ctx.fillStyle='#000a';ctx.fillRect(SW/2-70,88,140,24);ctx.fillStyle=left<60000?'#ff6a6a':'#f0d8ff';ctx.fillText(`⚔ Boss 戰 ${mm}:${String(ss).padStart(2,'0')}`,SW/2,105)}}
   for(const o of others.values()){label(o.x,o.y+3,`${inParty(o.id)?'👥':''}${o.name}　Lv${o.lv} ${D.jobName(o)}`,inParty(o.id)?'#7dff9a':'#9fe0ff');if(o.chatT>0)bubble(o.x,o.y-34,o.chat)}
   if(MI===0)for(const n of MAPS[0].npcs){if(n.kind!=='master')continue;const st=MSTATE[n.cls];if(st&&st.t>0)bubble(n.x,GY-46,st.say)}
@@ -2261,7 +2311,7 @@ $('#gmBtn').onclick=()=>{if(P&&$('#pop').hidden)openGM()};
 $('#acctBtn').onclick=()=>{if($('#pop').hidden)openAcct()};$('#acctBtn2').onclick=()=>openAcct();$('#logoutBtn').onclick=()=>logout();$('#aRecover').onclick=()=>openRecover();
 $('#skBtn').onclick=()=>{if(P&&$('#pop').hidden)openSkills()};
 $('#apBtn').onclick=()=>{if(P&&$('#pop').hidden)openAP()};
-$('#petBtn').onclick=()=>{if(P&&$('#pop').hidden)openPet()};$('#bagBtn').onclick=()=>{if(P&&$('#pop').hidden)openBag()};$('#gearBtn2').onclick=()=>{if(P&&$('#pop').hidden)openGear()};$('#cashBtn').onclick=()=>{if(P&&$('#pop').hidden)openCash()};
+$('#petBtn').onclick=()=>{if(P&&$('#pop').hidden)openPet()};$('#mapBtn').onclick=()=>{if(P&&$('#pop').hidden)openWorldMap()};$('#bagBtn').onclick=()=>{if(P&&$('#pop').hidden)openBag()};$('#gearBtn2').onclick=()=>{if(P&&$('#pop').hidden)openGear()};$('#cashBtn').onclick=()=>{if(P&&$('#pop').hidden)openCash()};
 function chatLog(html){const l=$('#log');const p=document.createElement('p');p.innerHTML=html;l.appendChild(p);while(l.children.length>60)l.firstChild.remove();l.scrollTop=l.scrollHeight}
 $('#chatForm').onsubmit=e=>{e.preventDefault();const t=$('#chatIn').value.trim();if(t&&sock)sock.emit('chat',{t});$('#chatIn').value='';$('#chatIn').blur()};
 $('#chatIn').addEventListener('keydown',e=>{if(e.key==='Escape'){$('#chatIn').value='';$('#chatIn').blur()}});
@@ -2359,6 +2409,7 @@ function connect(){if(sock){sock.removeAllListeners();sock.disconnect()}showPane
     fx.push({t:'ring',x:P.x,y:P.y-10,life:24,col:'#fff6c8'});ui()});
   sock.on('notice',d=>{toast(d.t);chatLog(`<span class="sys">${esc(d.t)}</span>`)});
   sock.on('party',d=>{party=d});
+  sock.on('seen',d=>{if(P){P.seen=P.seen||[];if(!P.seen.includes(d.mi))P.seen.push(d.mi)}});
   sock.on('ag',d=>{if(P)P.ag=d.v});
   sock.on('gAid',d=>{if(!P||P.dead)return;const a=d.k==='fin'?{n:D.GUARD[d.cls].fin}:D.AWSK[d.cls]&&D.AWSK[d.cls][d.k];const sp=d.sup||{};if(!a)return;const who=d.by===myId?'':`${d.name} 的`;
     if(sp.heal&&!MAPS[MI].pvp){const h=Math.round(P.max.hp*sp.heal*(1+(d.hb||0)));P.hp=Math.min(P.max.hp,P.hp+h);num(P.x,P.y-34,'+'+h,'heal')}

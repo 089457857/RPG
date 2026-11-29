@@ -1047,6 +1047,20 @@
     return { lv: L, hp: Math.max(1, Math.round(m.hp * r(0))), atk: Math.max(1, Math.round(m.atk * r(1))), exp: Math.max(1, Math.round(m.exp * r(2))), gold: [Math.max(1, Math.round(m.gold[0] * r(3))), Math.max(2, Math.round(m.gold[1] * r(3)))] }; };
   // PVP：血量 ×3、單次傷害上限 30%（終結技 45%）、整體傷害 ×0.4（2026-11-29 角色平衡：理論最快約 4 秒、平均約 7 秒打倒對手）
   const PVPHP = 3, PVPCAP = .3, PVPCAP_FIN = .45, PVPDMG = .4;
+  // ---- 世界地圖（2026-11-29）：區域順序、村莊、每張地圖的建議等級與 Boss ----
+  const WORLD = [
+    { n: '像素村', v: 0, maps: [[0]], note: '冒險的起點，九位師傅、商店和鐵匠都在這裡' },
+    { n: '蘑菇森林', maps: [[15, 16, 17]], note: '從像素村往右走' },
+    { n: '風語驛站', v: 18, maps: [[18], [24, 25, 26, 27]], note: '打倒巨菇王後往右走；四條小徑分別通往冰雪、熔岩、海岸、雲端，走過一次後接待員就能直接送你過去' },
+    { n: '冰雪', v: 19, maps: [[28, 29, 30], [31, 32, 33], [34, 35, 36], [37, 38, 39], [40, 41, 1]], note: '風語驛站的冰雪小徑 → 霜鈴村；村裡嚮導可以送你到打過的樓層' },
+    { n: '熔岩', v: 20, maps: [[42, 43, 44], [45, 46, 47], [48, 49, 50], [51, 52, 53], [54, 55, 2]], note: '風語驛站的熔岩小徑 → 焰舞村' },
+    { n: '海洋', v: 9, maps: [[56, 57, 11], [58, 59, 10], [60, 61, 12], [62, 63, 13], [64, 65, 14]], note: '風語驛站的海岸小徑 → 潮聲港，找船長出海' },
+    { n: '天空', v: 21, maps: [[66, 67, 68], [69, 70, 71], [72, 73, 74], [75, 76, 77], [78, 79, 4]], note: '風語驛站的雲端小徑 → 雲頂村' },
+    { n: '暗黑', v: 22, gate: 'titan', maps: [[80, 81, 82], [83, 84, 85], [86, 87, 88], [89, 90, 91], [92, 93, 3]], note: '天空第 5 層打倒天穹泰坦後，地獄之門才會開，通往冥火鎮' },
+    { n: '虛空', v: 23, gate: 'dragon', maps: [[94, 95, 96], [97, 98, 99], [100, 101, 102], [103, 104, 105], [106, 107, 5]], note: '暗黑第 5 層打倒黑龍王後，虛空之門才會開，通往虛空前哨' },
+  ];
+  const MAPINFO = MAPS.map(m => { const ms = (m.spawns || []).map(sp => MON[sp.t]).filter(x => x && !x.trial && !x.rival), mobs = ms.filter(x => !x.boss), boss = ms.find(x => x.boss);
+    const lv = mobs.map(x => x.lv); return { lo: lv.length ? Math.max(1, Math.min(...lv) - 1) : 0, hi: lv.length ? Math.max(...lv) + 1 : 0, mobs: [...new Set(mobs.map(x => x.name))], boss: boss ? { n: boss.name, lv: boss.lv } : null }; });
   const MOBRESPAWN = 10;   // 小怪被打倒後固定 10 秒重生（秒）   // 暗黑版 Boss
   const FIGHT_MS = 10 * 60000;   // Boss 戰時間上限
   const BOSSREGEN = { every: 5000, pct: .2 };   // Boss 偵測不到可攻擊的玩家時：每 5 秒回 20%
@@ -1073,6 +1087,11 @@
   }
   // ---- 更新公告：改版時在 NEWS 最前面加一筆，每個帳號登入後會看到所有還沒看過的版本 ----
   const NEWS = [
+    { v: '2026-11-29k', notes: [
+      ['🗺️ 世界地圖', '選單新增「地圖」按鈕：整個王國依路線排好，每區 5 層、每層 3 張圖，黃框是你現在的位置，綠色標籤是隊友，👑 是有 Boss 的地圖。點一張圖可以看建議等級、怪物、Boss 和怎麼走過去。沒去過的地圖顯示「？？？」（但看得到建議等級）。地圖不能傳送，路要自己走！'],
+      ['🧭 小地圖', '遊戲畫面右上角按「小地圖」展開：整張地圖的平台、繩子、傳送門（紫）、NPC（黃）、Boss（紅）、菁英怪（金）、其他玩家和隊友，以及你自己的位置。再按一次收起來。'],
+      ['⏱️ Boss 與菁英重生', 'Boss（3 分鐘）和菁英怪（3～5 分鐘）改成真實時間倒數：打倒後就算大家都離開地圖，時間到也會照常重生。'],
+    ] },
     { v: '2026-11-29j', notes: [
       ['⚖️ 職業定位平衡', '每個職業依定位重新調整：戰士最耐打、法師是範圍清怪王（範圍招的作用範圍和目標數變大）、刺客單體最痛但比較脆、射手遠程穩定、格鬥家和機械戰士偏半坦、惡魔吸血續戰、天使輔助、巨龍使者中距離範圍。'],
       ['🎯 暴擊改成遞減', '敏捷換暴擊率和爆擊傷害改成越後面效率越低，前期幾乎不變，堆很高時不會無限滾雪球。'],
@@ -1253,6 +1272,6 @@
   const VERSION = NEWS[0].v;
   // 這個帳號還沒看過的版本（seen 是上次看過的版本；沒看過任何版本就全部給）
   const newsSince = seen => { const i = NEWS.findIndex(n => n.v === seen); return i < 0 ? NEWS : NEWS.slice(0, i); };
-  const D = { PVPHP, PVPCAP, PVPCAP_FIN, PVPDMG, ELITE, MOBRESPAWN, MLVVAR, monAt, CAPTAIN, SEASTART, FREERESET, REQ, STN, reqMiss, resetCost, ITEMS, NOVLV, NOVEXP, LEGLV, LEGATK, LEGHP, legendNov, jobName, EGG, MASTERS, COS, COSK, GACHA, HELMS, CAPES, SHOPH, SHOPC, EVAMAX, CASH, CASHMUL, cashPrice, ENH, ENHMAX, enhB, MATN, SCROLL, XFER, SELLR, enhOf, MAXTOP, CAPBOSS, GUIDES, HOMESCROLL, ELEM, ELEMSK, ELEMSWAP, HIDDEN, SHOPW, SHOPA, TIERN, bonusText, LOOT, gearOk, legPool, POTMAX, BOSSRESPAWN, DARK, FIGHT_MS, POTCD, shopPrice, BOSSREGEN, AWSK, AWSKLV, AWSK_MULT, AWK, GUARD, awkFx, VERSION, NEWS, newsSince, EF, EFSK, CC_RES, CC_IMM, efOf, MAXLV2, capOf, bossZone, MAXSLOT, MOUNTS, MAIN, eff, effRate, SLOTN, DEFSLOTS, MOUNTLV, LEGI, LEGGOLD, APL, APRESET, STATS, fix, PETLV, PETSWAP, PETS, MAXLV, CL, SK, JOBLV, JOBATK, JOBHP, WEAPONS, ARMORS, SHOP, MON, GY, WH, WW, SEG, ROPES, MAPS, needExp, newChar, stats, addExp, skillLock };
+  const D = { WORLD, MAPINFO, PVPHP, PVPCAP, PVPCAP_FIN, PVPDMG, ELITE, MOBRESPAWN, MLVVAR, monAt, CAPTAIN, SEASTART, FREERESET, REQ, STN, reqMiss, resetCost, ITEMS, NOVLV, NOVEXP, LEGLV, LEGATK, LEGHP, legendNov, jobName, EGG, MASTERS, COS, COSK, GACHA, HELMS, CAPES, SHOPH, SHOPC, EVAMAX, CASH, CASHMUL, cashPrice, ENH, ENHMAX, enhB, MATN, SCROLL, XFER, SELLR, enhOf, MAXTOP, CAPBOSS, GUIDES, HOMESCROLL, ELEM, ELEMSK, ELEMSWAP, HIDDEN, SHOPW, SHOPA, TIERN, bonusText, LOOT, gearOk, legPool, POTMAX, BOSSRESPAWN, DARK, FIGHT_MS, POTCD, shopPrice, BOSSREGEN, AWSK, AWSKLV, AWSK_MULT, AWK, GUARD, awkFx, VERSION, NEWS, newsSince, EF, EFSK, CC_RES, CC_IMM, efOf, MAXLV2, capOf, bossZone, MAXSLOT, MOUNTS, MAIN, eff, effRate, SLOTN, DEFSLOTS, MOUNTLV, LEGI, LEGGOLD, APL, APRESET, STATS, fix, PETLV, PETSWAP, PETS, MAXLV, CL, SK, JOBLV, JOBATK, JOBHP, WEAPONS, ARMORS, SHOP, MON, GY, WH, WW, SEG, ROPES, MAPS, needExp, newChar, stats, addExp, skillLock };
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else root.RPGDATA = D;
 })(typeof window !== 'undefined' ? window : this);
