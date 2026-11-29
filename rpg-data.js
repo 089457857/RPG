@@ -1061,6 +1061,18 @@
   ];
   const MAPINFO = MAPS.map(m => { const ms = (m.spawns || []).map(sp => MON[sp.t]).filter(x => x && !x.trial && !x.rival), mobs = ms.filter(x => !x.boss), boss = ms.find(x => x.boss);
     const lv = mobs.map(x => x.lv); return { lo: lv.length ? Math.max(1, Math.min(...lv) - 1) : 0, hi: lv.length ? Math.max(...lv) + 1 : 0, mobs: [...new Set(mobs.map(x => x.name))], boss: boss ? { n: boss.name, lv: boss.lv } : null }; });
+  // ---- 長按技能（2026-11-29）：蓄力 charge／持續 hold／引導 chan，改造每個職業的一招 ----
+  const HOLDK = { cmax: 120, cauto: 180, cmul: 2.5, tick: 15, ramp: .15, rampMax: 2, mpGrow: .5, hmax: 600, chmax: 360, intr: .1 };
+  const HOLD = {
+    novice: { s1: { mode: 'charge', joke: 1 } },
+    warrior: { s1: { mode: 'charge' } }, archer: { s3: { mode: 'charge' } }, brawler: { s2: { mode: 'charge' } },
+    mage: { s5: { mode: 'hold', fx: 'hole', at: 100, r: 115, mult: .6 } },
+    mech: { a0: { mode: 'hold', fx: 'flame', len: 95, mult: .45 } },
+    dragon: { s3: { mode: 'hold', fx: 'breath', len: 140, mult: .5 } },
+    rogue: { c2: { mode: 'hold', fx: 'spin', r: 75, mult: .55 } },
+    angel: { s1: { mode: 'chan', kind: 'heal', pct: .025 } },
+    demon: { s1: { mode: 'chan', kind: 'drain', len: 95, mult: .4, heal: .012 } },
+  };
   const MOBRESPAWN = 10;   // 小怪被打倒後固定 10 秒重生（秒）   // 暗黑版 Boss
   const FIGHT_MS = 10 * 60000;   // Boss 戰時間上限
   const BOSSREGEN = { every: 5000, pct: .2 };   // Boss 偵測不到可攻擊的玩家時：每 5 秒回 20%
@@ -1087,6 +1099,11 @@
   }
   // ---- 更新公告：改版時在 NEWS 最前面加一筆，每個帳號登入後會看到所有還沒看過的版本 ----
   const NEWS = [
+    { v: '2026-11-29m', notes: [
+      ['🔥 長按技能', '每個職業有一招改成長按施放。【蓄力】按住最多 2 秒、放開才出手，蓄滿 2.5 倍：戰士猛擊、射手穿雲箭（越蓄飛越遠）、格鬥家昇龍拳。【持續】按住一直放、放開才停，每撐 1 秒傷害 +15%（最高 2 倍），MP 也越燒越快：法師黑洞、機械戰士火焰噴射、巨龍使者屬性吐息、刺客血舞。【引導】按住持續生效，受到大量傷害或被控制會中斷：天使治癒之光（持續補血）、惡魔暗影吞噬（持續吸血）。頭上會出現蓄力／持續條。'],
+      ['💩 蓄力亂揮', '戰五渣的亂揮也能蓄力了：蓄滿放開有 10% 機率打出奇蹟般的超高傷害，其他 90% ……只會原地轉一圈。傳說中的戰五渣每次都會成功。'],
+      ['👑 Boss 開場', '發起挑戰後所有參戰者會被送到離 Boss 一段距離的位置，Boss 先怒吼 3 秒（不動、不出招、不受傷），畫面中央倒數 3、2、1，脆皮職業不用再開場硬吃一下。'],
+    ] },
     { v: '2026-11-29l', notes: [
       ['⌨️ 新的按鍵（電腦版）', '預設改成：Z 普攻、空白鍵跳躍、A S D F X C 放技能 1～6、Q 紅藥水、W 藍藥水、E 上下坐騎、G 覺醒、H 回城。選單新增「按鍵」可以自己改任何按鍵，也能一鍵換回舊版（XCVBNM）。為了避免誤觸關掉分頁，Ctrl 不能設成按鍵。'],
       ['👑 Boss 不能再卡位', 'Boss 挑戰中可以走遍整個空氣牆範圍、主動追你，招式也會瞄準空氣牆裡所有參戰的人，躲在邊緣遠遠打的打法不再有效。'],
@@ -1278,6 +1295,10 @@
   const VERSION = NEWS[0].v;
   // 這個帳號還沒看過的版本（seen 是上次看過的版本；沒看過任何版本就全部給）
   const newsSince = seen => { const i = NEWS.findIndex(n => n.v === seen); return i < 0 ? NEWS : NEWS.slice(0, i); };
-  const D = { WORLD, MAPINFO, PVPHP, PVPCAP, PVPCAP_FIN, PVPDMG, ELITE, MOBRESPAWN, MLVVAR, monAt, CAPTAIN, SEASTART, FREERESET, REQ, STN, reqMiss, resetCost, ITEMS, NOVLV, NOVEXP, LEGLV, LEGATK, LEGHP, legendNov, jobName, EGG, MASTERS, COS, COSK, GACHA, HELMS, CAPES, SHOPH, SHOPC, EVAMAX, CASH, CASHMUL, cashPrice, ENH, ENHMAX, enhB, MATN, SCROLL, XFER, SELLR, enhOf, MAXTOP, CAPBOSS, GUIDES, HOMESCROLL, ELEM, ELEMSK, ELEMSWAP, HIDDEN, SHOPW, SHOPA, TIERN, bonusText, LOOT, gearOk, legPool, POTMAX, BOSSRESPAWN, DARK, FIGHT_MS, POTCD, shopPrice, BOSSREGEN, AWSK, AWSKLV, AWSK_MULT, AWK, GUARD, awkFx, VERSION, NEWS, newsSince, EF, EFSK, CC_RES, CC_IMM, efOf, MAXLV2, capOf, bossZone, MAXSLOT, MOUNTS, MAIN, eff, effRate, SLOTN, DEFSLOTS, MOUNTLV, LEGI, LEGGOLD, APL, APRESET, STATS, fix, PETLV, PETSWAP, PETS, MAXLV, CL, SK, JOBLV, JOBATK, JOBHP, WEAPONS, ARMORS, SHOP, MON, GY, WH, WW, SEG, ROPES, MAPS, needExp, newChar, stats, addExp, skillLock };
+  for (const c in HOLD) for (const k in HOLD[c]) { const h = HOLD[c][k], sk = SK[c] && SK[c][k]; if (!sk) continue; sk.hold = h;
+    sk.d = h.mode === 'charge' ? (h.joke ? '【蓄力】按住蓄力、放開出手：沒蓄滿就是普通亂揮；蓄滿放開有 10% 機率打出超高傷害，其他 90% 只會原地轉一圈' : `【蓄力】按住蓄力最多 2 秒，放開才出手，蓄滿威力 2.5 倍（${sk.d}）`)
+      : h.mode === 'hold' ? `【持續】按住一直放、放開才停：每撐 1 秒傷害 +15%（最高 2 倍），MP 也越燒越快，MP 見底自動停止（${sk.d}）`
+      : h.kind === 'heal' ? '【引導】按住持續治療自己和附近隊友，受到大量傷害或被控制會中斷' : '【引導】按住持續吞噬前方敵人並吸血，受到大量傷害或被控制會中斷'; }
+  const D = { HOLD, HOLDK, WORLD, MAPINFO, PVPHP, PVPCAP, PVPCAP_FIN, PVPDMG, ELITE, MOBRESPAWN, MLVVAR, monAt, CAPTAIN, SEASTART, FREERESET, REQ, STN, reqMiss, resetCost, ITEMS, NOVLV, NOVEXP, LEGLV, LEGATK, LEGHP, legendNov, jobName, EGG, MASTERS, COS, COSK, GACHA, HELMS, CAPES, SHOPH, SHOPC, EVAMAX, CASH, CASHMUL, cashPrice, ENH, ENHMAX, enhB, MATN, SCROLL, XFER, SELLR, enhOf, MAXTOP, CAPBOSS, GUIDES, HOMESCROLL, ELEM, ELEMSK, ELEMSWAP, HIDDEN, SHOPW, SHOPA, TIERN, bonusText, LOOT, gearOk, legPool, POTMAX, BOSSRESPAWN, DARK, FIGHT_MS, POTCD, shopPrice, BOSSREGEN, AWSK, AWSKLV, AWSK_MULT, AWK, GUARD, awkFx, VERSION, NEWS, newsSince, EF, EFSK, CC_RES, CC_IMM, efOf, MAXLV2, capOf, bossZone, MAXSLOT, MOUNTS, MAIN, eff, effRate, SLOTN, DEFSLOTS, MOUNTLV, LEGI, LEGGOLD, APL, APRESET, STATS, fix, PETLV, PETSWAP, PETS, MAXLV, CL, SK, JOBLV, JOBATK, JOBHP, WEAPONS, ARMORS, SHOP, MON, GY, WH, WW, SEG, ROPES, MAPS, needExp, newChar, stats, addExp, skillLock };
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else root.RPGDATA = D;
 })(typeof window !== 'undefined' ? window : this);

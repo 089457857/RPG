@@ -170,7 +170,7 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
   // ---------------- Boss 對話開戰／暗黑版 ----------------
   // 一般 Boss（不含轉職／覺醒試煉）要先「對話」才會開戰；開戰後參戰者被空氣牆關在危險區，限時 10 分鐘
   const isOpenBoss = m => { const d = D.MON[m.t]; return d.boss && !d.trial && !d.rival && !D.MAPS[m.mi].trial; };
-  const fightPub = m => m.fight ? { i: m.i, u: [...m.fight.u], x1: m.fight.x1, x2: m.fight.x2, until: m.fight.until, by: m.fight.by } : { i: m.i, end: 1 };
+  const fightPub = m => m.fight ? { i: m.i, u: [...m.fight.u], x1: m.fight.x1, x2: m.fight.x2, until: m.fight.until, by: m.fight.by, roar: Math.max(0, (m.fight.roar || 0) - Date.now()) } : { i: m.i, end: 1 };
   function bossReset(w, m) { m.hp = m.max; m.dmgBy = {}; m.aggro = 0; m.target = null; m.rage = 0; m.warn = 0; m.pend = null; m.dash = 0; m.leap = 0; m.bn = null; m.ps = null; m.frozen = 0; m.root = 0; m.slow = 0; m.ccImm = {}; m.regen = 0; m.noReach = 0; }
   function fightEnd(w, m, why) {   // why: win | wipe | time | gone
     const f = m.fight; if (!f) return; m.fight = null;
@@ -205,6 +205,7 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
       if (!f.u.size) return fightEnd(w, m, 'gone');
       if (!alive) return fightEnd(w, m, 'wipe');
       if (now > f.until) return fightEnd(w, m, 'time');
+      if (now < (f.roar || 0)) { m.vx = 0; m.aggro = 0; m.warn = 0; m.target = null; m.think = 60; return; }
       if (!m.target || !f.u.has(m.target) || w.players.get(m.target)?.dead) { const cand = [...f.u].filter(u => !w.players.get(u)?.dead); m.target = cand[ri(0, cand.length - 1)] || null; }
       m.aggro = 840; m.x = clamp(m.x, f.x1 + m.w / 2, f.x2 - m.w / 2);
     }
@@ -416,7 +417,8 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
   function pvpDamage(ac, tc, tpl, h, now, apl) {
     const st = D.stats(ac), ts = D.stats(tc), aa = apl && awkOf(apl, now, true), ta = awkOf(tpl, now, true);
     const fin = apl && h.fin && now < (apl.finUntil || 0), mult = clamp(+h.mult || 1, .1, fin ? 6 : 3.2), crit = Math.random() * 100 < st.crit + clamp(+h.cb || 0, 0, 40);
-    const G = D.GUARD[ac.cls], dm = fin ? G.fdm || 1 : h.ga && aa ? G.gdm || 1 : typeof h.k === 'string' && D.SK[ac.cls][h.k] && !D.skillLock(ac, h.k) ? (D.SK[ac.cls][h.k].dm || 1) * (h.g9 && aa && ac.lv >= D.AWSKLV && D.AWSK[ac.cls] && D.AWSK[ac.cls][h.k] ? D.AWSK_MULT : 1) : 1;
+    const hdx = typeof h.k === 'string' && D.HOLD[ac.cls] && D.HOLD[ac.cls][h.k], xmP = hdx && hdx.mode === 'charge' ? clamp(+h.xm || 1, 1, D.HOLDK.cmul) : 1;
+    const G = D.GUARD[ac.cls], dm = xmP * (fin ? G.fdm || 1 : h.ga && aa ? G.gdm || 1 : typeof h.k === 'string' && D.SK[ac.cls][h.k] && !D.skillLock(ac, h.k) ? (D.SK[ac.cls][h.k].dm || 1) * (h.g9 && aa && ac.lv >= D.AWSKLV && D.AWSK[ac.cls] && D.AWSK[ac.cls][h.k] ? D.AWSK_MULT : 1) : 1);
     let raw = st.atk * mult * rnd(.9, 1.1) * (crit ? st.critD || 1.7 : 1) * (h.sk ? 1 + (st.skillB || 0) : 1) * (aa ? aa.atk : 1) * dm;
     let dmg = raw * .32 - ts.def * .5;
     const diff = ac.lv - tc.lv; dmg *= diff > 0 ? Math.max(.35, 1 - diff * .03) : Math.min(1.6, 1 - diff * .02);   // 等級差距修正
@@ -644,8 +646,9 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
       const z = D.bossZone(m.t), seg = D.MAPS[m.mi].seg[m.seg]; if (Math.abs(pl.x - m.x) > z + 20) return no('離 Boss 太遠了');
       const x1 = Math.round(Math.max(seg.x1 + 4, m.x - z)), x2 = Math.round(Math.min(seg.x2 - 4, m.x + z));
       const u = new Set([uid]); for (const v of partyMates(uid)) { const p = w.players.get(v); if (p && !p.dead) u.add(v); }
-      bossReset(w, m); m.fight = { u, x1, x2, until: Date.now() + D.FIGHT_MS, by: uid };
-      for (const v of u) { const k = ctl.get(v); if (!k) continue; k.pl.bf = m; if (v !== uid || k.pl.x < x1 || k.pl.x > x2) { const tx = v === uid ? clamp(k.pl.x, x1 + 10, x2 - 10) : clamp(pl.x + rnd(-30, 30), x1 + 10, x2 - 10); k.pl.x = tx; ns.to('u:' + v).emit('bfTp', { x: Math.round(tx), y: seg.y }); } }
+      bossReset(w, m); m.fight = { u, x1, x2, until: Date.now() + D.FIGHT_MS, by: uid, roar: Date.now() + 3000 };   // 開場怒吼 3 秒：Boss 不動、不出招、不受傷
+      const dist = Math.max(60, Math.min(180, (x2 - x1) / 2 - 20)), side0 = pl.x < m.x ? -1 : 1;   // 開場站位：所有參戰者被送到離 Boss 一段距離的位置
+      for (const v of u) { const k = ctl.get(v); if (!k) continue; k.pl.bf = m; const side = k.pl.x < m.x ? -1 : k.pl.x > m.x ? 1 : side0; const tx = clamp(m.x + side * dist + rnd(-15, 15), x1 + 10, x2 - 10); k.pl.x = tx; ns.to('u:' + v).emit('bfTp', { x: Math.round(tx), y: seg.y }); }
       ns.to(w.room).emit('bfight', fightPub(m));
       ns.to(w.room).emit('sys', { t: `⚔️ ${nameOf(uid)}${u.size > 1 ? ` 和 ${u.size - 1} 位隊友` : ''} 向${m.dark ? '暗黑' : ''}${D.MON[m.t].name} 發起挑戰！` });
       ack && ack({ ok: true });
@@ -654,7 +657,8 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
       const c = char(uid); if (!w || !c || !Array.isArray(list) || pl.dead || pl.mount) return;
       const now = Date.now(); if (now - rate.t > 1000) { rate = { t: now, n: 0 }; }
       const st = D.stats(c), out = [], efs = D.efOf(c.cls, c), aw = awkOf(pl, now), G = D.GUARD[c.cls]; let dealt = 0;
-      const skScale = h => (h.fin ? G.fdm || 1 : h.ga && aw ? G.gdm || 1 : typeof h.k === 'string' && D.SK[c.cls][h.k] && !D.skillLock(c, h.k) ? (D.SK[c.cls][h.k].dm || 1) * (h.g9 && aw && c.lv >= D.AWSKLV && D.AWSK[c.cls] && D.AWSK[c.cls][h.k] ? D.AWSK_MULT : 1) : 1);
+      const xmOf = h => { const hd = typeof h.k === 'string' && D.HOLD[c.cls] && D.HOLD[c.cls][h.k]; return hd && hd.mode === 'charge' ? clamp(+h.xm || 1, 1, D.HOLDK.cmul) : 1; };
+      const skScale = h => xmOf(h) * (h.fin ? G.fdm || 1 : h.ga && aw ? G.gdm || 1 : typeof h.k === 'string' && D.SK[c.cls][h.k] && !D.skillLock(c, h.k) ? (D.SK[c.cls][h.k].dm || 1) * (h.g9 && aw && c.lv >= D.AWSKLV && D.AWSK[c.cls] && D.AWSK[c.cls][h.k] ? D.AWSK_MULT : 1) : 1);
       for (const h of list.slice(0, 20)) {
         if (++rate.n > 60) break;
         const m = w.mons[h.m | 0]; if (!m || m.dead || m.hp <= 0) continue;
@@ -663,6 +667,7 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
         const crit = Math.random() * 100 < st.crit + cb;
         const boss = D.MON[m.t].boss;
         if (boss && isOpenBoss(m) && !(m.fight && m.fight.u.has(uid))) { if (now - (pl.immT || 0) > 400) { pl.immT = now; socket.emit('bimm', { i: m.i, why: m.fight ? 'busy' : 'talk' }); } continue; }   // 沒有對話開戰：打不到
+        if (boss && m.fight && Date.now() < (m.fight.roar || 0)) continue;   // 怒吼中不受傷
         if (boss && !inZone(pl, m)) { if (now - (pl.immT || 0) > 400) { pl.immT = now; socket.emit('bimm', { i: m.i }); } continue; }   // 危險區外偷打：Boss 不受傷
         let dmg = Math.max(1, Math.round(st.atk * mult * rnd(.85, 1.15) * (crit ? st.critD || 1.7 : 1) * (now < m.vuln ? 1.2 : 1) * (h.sk ? 1 + (st.skillB || 0) : 1) * (aw ? aw.atk : 1) * (fin && boss ? D.AWK.finBoss : 1) * skScale(h)));
         // 靈魂收割：直接處決殘血的一般怪
@@ -685,17 +690,17 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
       }
     });
     socket.on('cast', (p = {}) => { if (!w || !char(uid)) return; if (!D.SK[char(uid).cls][p.k] && p.k !== 'dj') return;
-      { const sk = D.SK[char(uid).cls][p.k], now = Date.now(); if (sk && sk.g && sk.g.buff === 'guard') pl.guardT = now + 15000; if (char(uid).cls === 'mech' && p.k === 's5') pl.shieldT = now + 10000; if (char(uid).cls === 'novice' && p.k === 's3' && !D.skillLock(char(uid), 's3')) pl.fakeT = now + 3000; } socket.to(w.room).emit('cast', { id: uid, k: p.k, x: +p.x || 0, y: +p.y || 0, f: p.f < 0 ? -1 : 1, r: p.r ? 1 : 0 }); });
+      { const sk = D.SK[char(uid).cls][p.k], now = Date.now(); if (sk && sk.g && sk.g.buff === 'guard') pl.guardT = now + 15000; if (char(uid).cls === 'mech' && p.k === 's5') pl.shieldT = now + 10000; if (char(uid).cls === 'novice' && p.k === 's3' && !D.skillLock(char(uid), 's3')) pl.fakeT = now + 3000; } socket.to(w.room).emit('cast', { id: uid, k: p.k, x: +p.x || 0, y: +p.y || 0, f: p.f < 0 ? -1 : 1, r: p.r ? 1 : 0, ht: p.ht ? 1 : 0, jk: p.jk === 'win' || p.jk === 'spin' ? p.jk : 0, xm: Math.min(D.HOLDK.cmul, Math.max(0, +p.xm || 0)) }); });
     // 天使的輔助技能：轉送給附近的隊友（含自己），由各自的瀏覽器套用效果
-    socket.on('aid', ({ k } = {}, ack) => {
+    socket.on('aid', ({ k, tick } = {}, ack) => {
       const c = char(uid); if (!w || !c || c.cls !== 'angel' || !['s1', 's3', 's4', 's6'].includes(k) || D.skillLock(c, k)) return;
-      const now = Date.now(); if (now - (pl.aidT || 0) < 600) return; pl.aidT = now;
+      const now = Date.now(); tick = tick && k === 's1' ? 1 : 0; if (tick) { if (now - (pl.aidT2 || 0) < 200) return; pl.aidT2 = now; } else { if (now - (pl.aidT || 0) < 600) return; pl.aidT = now; }
       const hb = D.stats(c).healB || 0, pv = isPvp(w), du = pl.duel && duels.get(pl.duel);
       for (const o of w.players.values()) {
         if (!(Math.abs(o.x - pl.x) < 300 && Math.abs(o.y - pl.y) < 160)) continue;
         if (pv && o.uid !== uid) continue;   // PVP 裡天使的輔助只對自己有效
-        ns.to('u:' + o.uid).emit('aid', { k, by: uid, name: nameOf(uid), hb });
-        if (pv && o.php > 0) { const k2 = ctl.get(o.uid); if (k === 's1' || k === 's6') { o.php = Math.min(o.pmax, o.php + o.pmax * (k === 's1' ? .2 : .5) * (1 + hb)); } if (k === 's4') o.wingT = Date.now() + 6000; ns.to('u:' + o.uid).emit('php', { hp: Math.round(o.php), max: o.pmax }); o.hpPct = Math.round(o.php / o.pmax * 100); }
+        ns.to('u:' + o.uid).emit('aid', { k, by: uid, name: nameOf(uid), hb, tick });
+        if (pv && o.php > 0) { const k2 = ctl.get(o.uid); if (k === 's1' || k === 's6') { o.php = Math.min(o.pmax, o.php + o.pmax * (k === 's1' ? (tick ? D.HOLD.angel.s1.pct : .2) : .5) * (1 + hb)); } if (k === 's4') o.wingT = Date.now() + 6000; ns.to('u:' + o.uid).emit('php', { hp: Math.round(o.php), max: o.pmax }); o.hpPct = Math.round(o.php / o.pmax * 100); }
       }
     });
     socket.on('pick', ({ id } = {}, ack) => {
