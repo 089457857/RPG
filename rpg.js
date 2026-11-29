@@ -290,7 +290,9 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
       return;
     }
     const fightU = m.fight ? new Set(m.fight.u) : null;   // Boss 戰的參戰者（含輔助）
-    if (d.boss || m.el) { m.dead = 1; m.reAt = Date.now() + 1000 * (d.boss ? D.BOSSRESPAWN : ri(...D.ELITE.re)); } else m.dead = 30 * D.MOBRESPAWN;   // Boss／菁英：真實時間倒數（沒人在地圖也照算） m.hp = 0; if (m.fight) fightEnd(w, m, 'win');
+    // Boss／菁英：真實時間倒數（沒人在地圖也照算）
+    if (d.boss || m.el) { m.dead = 1; m.reAt = Date.now() + 1000 * (d.boss ? D.BOSSRESPAWN : ri(...D.ELITE.re)); } else m.dead = 30 * D.MOBRESPAWN;
+    m.hp = 0; if (m.fight) fightEnd(w, m, 'win');
     ns.to(w.room).emit('kill', { i: m.i });
     const y = D.MAPS[m.mi].seg[m.seg].y, now = Date.now(), news = [];
     const add = (t, v, dx) => { const id = w.dseq++; const dr = { id, t, v, x: clamp(m.x + dx, 10, D.WW - 10), y, until: now + 25000, fy: y - m.w * .5 }; w.drops.set(id, dr); news.push(dr); };
