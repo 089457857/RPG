@@ -28,7 +28,17 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
   const G = .34;
 
   // ---------------- 世界（每張地圖一個） ----------------
-  const mkWorld = (mi, spawns, room) => ({ mi, room: room || 'm' + mi, mons: spawns.map((sp, i) => mkMon(sp, i, mi)), drops: new Map(), players: new Map(), dseq: 1 });
+  // 菁英怪：從這張圖的小怪出生點隨機挑一個（種類＋位置），血量、攻擊放大但不超過這張圖的 Boss
+  const eliteOk = mi => { const mp = D.MAPS[mi]; return !mp.town && !mp.safe && !mp.trial && (mp.spawns || []).some(sp => { const d = D.MON[sp.t]; return d && !d.boss && !d.trial && !d.rival; }); };
+  function mkElite(mi, i) {
+    const mp = D.MAPS[mi], mobs = mp.spawns.filter(sp => { const d = D.MON[sp.t]; return d && !d.boss && !d.trial && !d.rival; }), pick = mobs[ri(0, mobs.length - 1)];
+    const sp = { t: pick.t, s: pick.s, a: pick.a, b: pick.b, el: 1 }, d = D.MON[sp.t], E = D.ELITE, m = mkMon(sp, i, mi);
+    const boss = mp.spawns.map(x => D.MON[x.t]).find(x => x && x.boss && !x.trial && !x.rival);
+    const hpMul = boss ? Math.max(1, Math.min(E.hp, boss.hp * E.bossHp / m.max)) : E.hp, atkMul = boss ? Math.max(1, Math.min(E.atk, boss.atk * E.bossAtk / m.atk)) : E.atk;
+    const hp = Math.round(m.max * hpMul); return Object.assign(m, { el: 1, ea: Math.round(atkMul * 100) / 100, atk: Math.round(m.atk * atkMul), hp, max: hp, w: Math.round(d.w * E.size) });
+  }
+  const mkWorld = (mi, spawns, room) => { const mons = spawns.map((sp, i) => mkMon(sp, i, mi)); if (!room && eliteOk(mi)) mons.push(mkElite(mi, mons.length)); return { mi, room: room || 'm' + mi, mons, drops: new Map(), players: new Map(), dseq: 1 }; };
+  const elitePub = m => ({ i: m.i, x: m.x, hop: m.hop, f: m.f, hp: m.hp, max: m.max, dead: m.dead ? 1 : 0, sp: m.sp, dark: 0, el: 1, ea: m.ea, lv: m.lv, a: m.atk });
   const worlds = D.MAPS.map((m, mi) => mkWorld(mi, m.spawns));
   const trials = new Map();                       // 轉職試煉：每位玩家一個獨立世界
   const allWorlds = () => [...worlds, ...trials.values()];
@@ -37,7 +47,8 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
   const isPvp = w => !!(w && D.MAPS[w.mi].pvp);
   function mkMon(sp, i, mi) {
     const m = D.MON[sp.t], seg = D.MAPS[mi].seg[sp.s], a = sp.a ?? seg.x1 + 10, b = sp.b ?? seg.x2 - 10;
-    return { mi, i, t: sp.t, sp, x: rnd(a, b), seg: sp.s, a, b, vx: 0, f: Math.random() < .5 ? -1 : 1, hp: m.hp, max: m.hp, dead: 0, hurt: 0, aggro: 0, target: null, think: ri(30, 120), hop: 0, vy: 0, w: m.w, kx: 0, frozen: 0, stomp: ri(120, 200), dmgBy: {}, warn: 0, dash: 0, leap: 0, rage: 0, pend: null, root: 0, vuln: 0 };
+    const st = (m.boss || m.trial || m.rival) ? { lv: m.lv, hp: m.hp, atk: m.atk, exp: m.exp, gold: m.gold } : D.monAt(sp.t, Math.max(1, m.lv + (sp.el ? D.MLVVAR : ri(-D.MLVVAR, D.MLVVAR))));   // 同種小怪個體等級 ±1
+    return { mi, i, t: sp.t, sp, x: rnd(a, b), seg: sp.s, a, b, vx: 0, f: Math.random() < .5 ? -1 : 1, hp: st.hp, max: st.hp, lv: st.lv, atk: st.atk, exp: st.exp, gold: st.gold, dead: 0, hurt: 0, aggro: 0, target: null, think: ri(30, 120), hop: 0, vy: 0, w: m.w, kx: 0, frozen: 0, stomp: ri(120, 200), dmgBy: {}, warn: 0, dash: 0, leap: 0, rage: 0, pend: null, root: 0, vuln: 0 };
   }
   const char = uid => D.fix(S.rpg[uid]);
   // GM 測試帳號：在 Render 的環境變數 RPG_GM 填入帳號暱稱（多個用逗號分開）
@@ -107,7 +118,7 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
   const monMask = (m, now) => (m.frozen > 0 ? ({ fz: 1, pz: 2, st: 4 }[m.ccK] || 1) : 0) | (m.root > 0 ? 8 : 0) | (m.slow > 0 ? 16 : 0) | (m.bn && now <= m.bn.until ? 32 : 0) | (m.ps && now <= m.ps.until ? 64 : 0) | (m.dark ? 128 : 0);
   function stepMon(w, m) {
     const d = D.MON[m.t];
-    if (m.dead) { if (d.trial || d.rival) return; m.dead--; if (m.dead <= 0) { Object.assign(m, mkMon(m.sp, m.i, m.mi)); m.dark = 0; m.fight = null; rollDark(w, m, true); ns.to(w.room).emit('respawn', { i: m.i, max: m.max, dark: m.dark ? 1 : 0 }); } return; }
+    if (m.dead) { if (d.trial || d.rival) return; m.dead--; if (m.dead <= 0 && m.el) { const e = mkElite(m.mi, m.i); for (const k of Object.keys(m)) delete m[k]; Object.assign(m, e); ns.to(w.room).emit('elite', elitePub(m)); ns.to(w.room).emit('sys', { t: `★ 菁英「${D.MON[m.t].name}」出現了！` }); return; } if (m.dead <= 0) { Object.assign(m, mkMon(m.sp, m.i, m.mi)); m.dark = 0; m.fight = null; rollDark(w, m, true); ns.to(w.room).emit('respawn', { i: m.i, max: m.max, dark: m.dark ? 1 : 0, lv: m.lv, a: m.atk }); } return; }
     // 30Hz 模擬，速度 ×2 對齊瀏覽器的 60Hz
     if (m.hurt > 0) m.hurt -= 2; if (m.aggro > 0) m.aggro -= 2;
     const seg = D.MAPS[m.mi].seg[m.seg];
@@ -146,7 +157,7 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
     const ty = tp ? (tp.rope || tp.gy == null ? tp.y : tp.gy) : 0;
     if (!tp || tp.dead || Math.abs(tp.x - m.x) > sp.r || Math.abs(ty - sy) > 20) { m.spT = 30; return; }
     m.spT = ri(260, 400); m.f = tp.x < m.x ? -1 : 1;
-    const ev = { i: m.i, k: sp.k, n: sp.n, x: Math.round(m.x), y: sy, f: m.f, atk: Math.round(d.atk * .9), mob: 1, warn: 800 };
+    const ev = { i: m.i, k: sp.k, n: sp.n, x: Math.round(m.x), y: sy, f: m.f, atk: Math.round((m.atk || d.atk) * .9), mob: 1, warn: 800 };
     if (sp.k === 'roll') ev.dist = sp.dist;
     else if (sp.k === 'breath') ev.len = sp.len;
     else if (sp.k === 'quake') { ev.r = sp.rad; ev.warn = 750; }
@@ -279,12 +290,13 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
       return;
     }
     const fightU = m.fight ? new Set(m.fight.u) : null;   // Boss 戰的參戰者（含輔助）
-    m.dead = d.boss ? 30 * D.BOSSRESPAWN : 30 * 7; m.hp = 0; if (m.fight) fightEnd(w, m, 'win');
+    m.dead = d.boss ? 30 * D.BOSSRESPAWN : m.el ? 30 * ri(...D.ELITE.re) : 30 * D.MOBRESPAWN; m.hp = 0; if (m.fight) fightEnd(w, m, 'win');
     ns.to(w.room).emit('kill', { i: m.i });
     const y = D.MAPS[m.mi].seg[m.seg].y, now = Date.now(), news = [];
     const add = (t, v, dx) => { const id = w.dseq++; const dr = { id, t, v, x: clamp(m.x + dx, 10, D.WW - 10), y, until: now + 25000, fy: y - m.w * .5 }; w.drops.set(id, dr); news.push(dr); };
-    add('gold', ri(...d.gold), 0);
-    if (Math.random() < (d.boss ? 1 : .12)) add(Math.random() < .6 ? 'pot' : 'eth', 1, 8);
+    const mg = m.gold || d.gold; add('gold', ri(...mg), 0);
+    if (m.el) for (let k = 0; k < 4; k++) add('gold', Math.round(ri(...mg) * (D.ELITE.gold - 1) / 4), rnd(-30, 30));
+    if (Math.random() < (d.boss ? 1 : m.el ? D.ELITE.pot : .12)) add(Math.random() < .6 ? 'pot' : 'eth', 1, 8);
     if (d.boss) for (let k = 0; k < 4; k++) add('gold', Math.round(ri(...d.gold) / 6), rnd(-30, 30));
     for (const [id, mt] of Object.entries(D.MOUNTS)) if (mt.drop === m.t && Math.random() < mt.rate) { add('mnt:' + id, 1, 14); ns.to(w.room).emit('sys', { t: `🐎 ${d.name} 掉落了坐騎「${mt.n}」！` }); }
     if (d.boss && !d.trial && !d.rival) {   // 傳說 0.5%（Lv55 以上 Boss）、神話 0.1%（深淵海溝以後的 Boss 與所有暗黑版）；暗黑版 ×5
@@ -300,16 +312,16 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
     for (const u of [...gain]) for (const v of partyMates(u)) if (w.players.has(v)) gain.add(v);
     for (const uid of gain) {
       const dmg = m.dmgBy[uid] || 0, c = char(uid); if (!c || !w.players.has(uid)) continue;
-      const share = Math.min(1, dmg / total + .3), ld = d.lv - c.lv, ef = ld < -10 ? .3 : ld < -5 ? .65 : 1;
+      const share = Math.min(1, dmg / total + .3), ld = (m.lv || d.lv) - c.lv, ef = ld < -10 ? .3 : ld < -5 ? .65 : 1;
       // 低等玩家跟打高等怪：照樣有經驗，但單次最多約 1.5 級，避免一隻王直接衝十幾級
       const mates = [...gain].filter(v => v !== uid && w.players.has(v) && Math.abs(((char(v) || {}).lv || 1) - c.lv) <= 10 && partyMates(uid).includes(v)).length;
-      let e = Math.max(1, Math.round(d.exp * ef * share * gapMul(c.lv) * (1 + .1 * Math.min(3, mates)))); if (ld > 12) e = Math.min(e, Math.round(D.needExp(c.lv) * 1.5));
+      let e = Math.max(1, Math.round((m.exp || d.exp) * (m.el ? D.ELITE.exp : 1) * ef * share * gapMul(c.lv) * (1 + .1 * Math.min(3, mates)))); if (ld > 12) e = Math.min(e, Math.round(D.needExp(c.lv) * 1.5));
       // 強化材料：海洋地圖
       if (D.MAPS[m.mi].sea || (d.boss && m.dark)) { const got = {}, give = (k2, v) => { if (v > 0) { c.mat[k2] = (c.mat[k2] || 0) + v; got[k2] = v; } }, mul = m.dark ? 5 : 1, deep = D.MAPS[m.mi].deep, sea = D.MAPS[m.mi].sea;
         if (d.boss) { if (sea) { give('s1', ri(5, 10) * mul); give('s2', ri(2, 4) * mul); if (deep) give('s3', ri(1, 3) * mul + Math.max(0, Math.floor((d.lv - 105) / 5))); if (Math.random() < .15) give('luck', 1); if (Math.random() < .1) give('guard', 1); }
           if ((deep && Math.random() < .03 * mul) || (!deep && m.dark && Math.random() < .15)) give('nodown', 1);
           if (Math.random() < .05) give('luck2', 1); }
-        else { if (Math.random() < .08) give('s1', 1); if (deep && Math.random() < .02) give('s2', 1); if (Math.random() < .01) give('luck2', 1); }
+        else { const r = m.el ? D.ELITE.mat : 1; if (Math.random() < .08 * r) give('s1', 1); if (deep && Math.random() < .02 * r) give('s2', 1); if (Math.random() < .01 * r) give('luck2', 1); }
         if (Object.keys(got).length) ns.to('u:' + uid).emit('mat', got); }
       if (c.cls === 'novice' && c.lv >= D.NOVLV) e = Math.max(1, Math.round(e * D.NOVEXP));   // 戰五渣 10 等之後經驗減半
       // 龍蛋：只有戰五渣在蘑菇森林打怪會掉；接了龍語者任務後巨菇王第 3 次必掉（不公告）
@@ -480,7 +492,7 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
       else { pl.php = null; }
       socket.emit('init', {
         map: mi, x: pl.x,
-        mons: w.mons.map(m => ({ i: m.i, x: m.x, hop: m.hop, f: m.f, hp: m.hp, max: m.max, dead: m.dead ? 1 : 0, sp: m.sp, dark: m.dark ? 1 : 0 })),
+        mons: w.mons.map(m => ({ i: m.i, x: m.x, hop: m.hop, f: m.f, hp: m.hp, max: m.max, dead: m.dead ? 1 : 0, sp: m.sp, dark: m.dark ? 1 : 0, el: m.el ? 1 : 0, ea: m.ea || 1, lv: m.lv, a: m.atk })),
         fights: w.mons.filter(m => m.fight).map(fightPub),
         pvp: D.MAPS[mi].pvp || null, php: pl.php, pmax: pl.pmax, aw: awPub(pl, Date.now()),
         drops: [...w.drops.values()].filter(d => !d.own || d.own === uid), players: [...w.players.values()].filter(p => p.uid !== uid).map(playerPub), online: online(),

@@ -1028,7 +1028,15 @@
     angel: { n: '熾天聖鎧', fin: '聖域', gdm: 2, fdm: 2, d: '六翼光之巨人，普攻變成聖光長槍', fd: '展開聖域：同地圖隊友回復 60% HP 並獲得護盾，同時重創周圍敵人', col: '#fff6c8', ready: 1, finSup: { heal: .6, shield: 1 } },
   };
   const BOSSRESPAWN = 180;   // Boss 被打倒後固定 3 分鐘重生（秒）
-  const DARK = { rate: .2, hp: 3, atk: 1.6, dur: 10 * 60000 };   // 暗黑版 Boss
+  const DARK = { rate: .2, hp: 3, atk: 1.6, dur: 10 * 60000 };
+  // 菁英怪：每張野外地圖 1 隻，從該圖的小怪隨機抽一種強化；血量、攻擊不超過該圖 Boss
+  const ELITE = { hp: 8, atk: 1.5, exp: 10, gold: 10, re: [180, 300], size: 1.4, bossHp: .5, bossAtk: .9, pot: .6, mat: 3 };
+  // 每一級的標準怪物曲線 [HP, 攻擊, 經驗, 金幣]（Lv1～130），同種怪個體等級 ±1 時依此等比例縮放
+  const MCURVE = [[74,10,12,5],[93,11,11,11],[118,13,11,18],[149,16,12,25],[181,19,13,33],[220,22,14,41],[260,26,14,49],[298,29,15,58],[337,32,14,66],[376,35,14,75],[406,37,15,85],[437,39,17,94],[468,42,18,103],[511,46,20,113],[553,51,23,123],[596,56,27,133],[639,60,31,143],[681,64,33,153],[713,66,36,163],[744,68,39,173],[775,70,43,184],[822,74,45,194],[890,81,47,205],[959,87,49,216],[1027,94,54,227],[1097,101,58,237],[1153,105,62,248],[1188,107,68,260],[1222,109,74,271],[1280,115,81,282],[1338,121,92,293],[1396,127,98,305],[1456,135,105,316],[1515,143,112,328],[1548,147,116,339],[1581,151,121,351],[1612,155,125,363],[1709,164,126,374],[1805,173,127,386],[1903,181,139,398],[2002,190,153,410],[2100,199,168,422],[2135,204,184,434],[2170,208,202,446],[2205,213,229,459],[2239,217,259,471],[2274,222,269,483],[2345,230,280,496],[2416,239,291,508],[2487,248,302,520],[2558,256,323,533],[2628,265,335,546],[2721,269,348,558],[2813,273,360,571],[2907,277,373,584],[3002,281,387,596],[3098,286,401,609],[3195,299,403,622],[3292,313,406,635],[3389,326,408,648],[3485,339,429,661],[3581,353,452,674],[3617,355,476,687],[3652,357,500,700],[3687,360,539,713],[3760,368,581,726],[3833,376,626,739],[3998,387,645,753],[4163,398,680,766],[4329,409,718,779],[4457,414,758,793],[4585,419,781,806],[4623,421,805,820],[4659,424,830,833],[4696,426,855,847],[4731,429,859,860],[4768,431,863,874],[4810,438,867,887],[4854,445,871,901],[4896,452,875,915],[4938,458,1014,929],[4978,465,1174,942],[5046,472,1360,956],[5112,479,1575,970],[5178,486,1880,984],[5244,493,2245,998],[5309,500,2680,1012],[5599,518,2775,1026],[5889,537,2959,1040],[6180,556,3156,1054],[6470,574,3366,1068],[6762,593,3481,1082],[6796,596,3600,1096],[6830,598,3724,1110],[6863,601,3851,1124],[6897,603,4090,1138],[6931,606,4345,1153],[7086,626,4605,1167],[7240,647,4871,1181],[7395,667,5141,1196],[7550,688,5391,1210],[7783,717,5654,1224],[7895,728,5929,1239],[8007,739,6219,1253],[8119,750,6524,1268],[8231,761,6845,1282],[8266,763,7182,1297],[8300,766,7536,1311],[8335,768,7908,1326],[8368,771,8300,1341],[8403,773,8711,1355],[8437,776,9144,1370],[8471,778,9599,1385],[8505,781,10078,1399],[8540,783,10581,1414],[8574,786,11111,1429],[8608,788,11668,1444],[8642,791,12254,1458],[8676,793,12870,1473],[8709,796,13518,1488],[8743,798,14200,1503],[8777,801,14918,1518],[8804,803,15672,1533],[8825,804,16467,1548],[8825,804,17302,1563],[8825,804,18182,1578],[8825,804,19107,1593],[8825,804,20081,1608],[8825,804,21106,1623],[8825,804,22184,1638]];
+  const MLVVAR = 1;   // 同種小怪個體等級浮動 ±1
+  const monAt = (t, L) => { const m = MON[t], c0 = MCURVE[Math.min(129, Math.max(0, m.lv - 1))], c = MCURVE[Math.min(129, Math.max(0, L - 1))], r = k => c[k] / c0[k];
+    return { lv: L, hp: Math.max(1, Math.round(m.hp * r(0))), atk: Math.max(1, Math.round(m.atk * r(1))), exp: Math.max(1, Math.round(m.exp * r(2))), gold: [Math.max(1, Math.round(m.gold[0] * r(3))), Math.max(2, Math.round(m.gold[1] * r(3)))] }; };
+  const MOBRESPAWN = 10;   // 小怪被打倒後固定 10 秒重生（秒）   // 暗黑版 Boss
   const FIGHT_MS = 10 * 60000;   // Boss 戰時間上限
   const BOSSREGEN = { every: 5000, pct: .2 };   // Boss 偵測不到可攻擊的玩家時：每 5 秒回 20%
   const AWSKLV = 90, AWSK_MULT = 1.3;
@@ -1054,6 +1062,12 @@
   }
   // ---- 更新公告：改版時在 NEWS 最前面加一筆，每個帳號登入後會看到所有還沒看過的版本 ----
   const NEWS = [
+    { v: '2026-11-29i', notes: [
+      ['🏷️ 怪物名字與等級', '走近怪物（或打到牠）時，腳下會顯示「Lv 等級＋名字」。顏色代表強弱：灰色比你低 10 級以上、白色差不多、橘色高 5 級以上、紅色高 10 級以上要小心。'],
+      ['🎲 同種怪也有等級差', '同一種怪每次出生，等級會在原本的上下 1 級之間浮動，血量、攻擊、經驗、金幣都跟著等級變。'],
+      ['★ 菁英怪', '每張野外地圖會隨機出現 1 隻菁英怪：體型變大、全身發金光，名字前面有「★菁英」。血量約 8 倍、攻擊 1.5 倍，經驗和金幣約 10 倍，藥水和強化材料也比較好掉。打倒後 3～5 分鐘在地圖上的隨機位置重生，出現時會通知同地圖的玩家。'],
+      ['⏱️ 小怪重生', '小怪被打倒後改成 10 秒重生。'],
+    ] },
     { v: '2026-11-29h', notes: [
       ['🔐 新的帳號規則', '帳號和密碼都改成 8～16 碼，必須同時有英文字母和數字。帳號只用來登入，遊戲裡顯示角色名字。舊帳號登入後會請你改成新規則，並幫還沒取名的角色取名字（免費）。'],
       ['🔑 復原碼與修改密碼', '註冊或改帳號時會給你一組復原碼，請截圖保存：忘記密碼或帳號被盜時，可以在登入畫面用它重設密碼。「帳號」按鈕裡可以修改密碼，改完其他裝置會自動登出。'],
@@ -1222,6 +1236,6 @@
   const VERSION = NEWS[0].v;
   // 這個帳號還沒看過的版本（seen 是上次看過的版本；沒看過任何版本就全部給）
   const newsSince = seen => { const i = NEWS.findIndex(n => n.v === seen); return i < 0 ? NEWS : NEWS.slice(0, i); };
-  const D = { CAPTAIN, SEASTART, FREERESET, REQ, STN, reqMiss, resetCost, ITEMS, NOVLV, NOVEXP, LEGLV, LEGATK, LEGHP, legendNov, jobName, EGG, MASTERS, COS, COSK, GACHA, HELMS, CAPES, SHOPH, SHOPC, EVAMAX, CASH, CASHMUL, cashPrice, ENH, ENHMAX, enhB, MATN, SCROLL, XFER, SELLR, enhOf, MAXTOP, CAPBOSS, GUIDES, HOMESCROLL, ELEM, ELEMSK, ELEMSWAP, HIDDEN, SHOPW, SHOPA, TIERN, bonusText, LOOT, gearOk, legPool, POTMAX, BOSSRESPAWN, DARK, FIGHT_MS, POTCD, shopPrice, BOSSREGEN, AWSK, AWSKLV, AWSK_MULT, AWK, GUARD, awkFx, VERSION, NEWS, newsSince, EF, EFSK, CC_RES, CC_IMM, efOf, MAXLV2, capOf, bossZone, MAXSLOT, MOUNTS, MAIN, eff, effRate, SLOTN, DEFSLOTS, MOUNTLV, LEGI, LEGGOLD, APL, APRESET, STATS, fix, PETLV, PETSWAP, PETS, MAXLV, CL, SK, JOBLV, JOBATK, JOBHP, WEAPONS, ARMORS, SHOP, MON, GY, WH, WW, SEG, ROPES, MAPS, needExp, newChar, stats, addExp, skillLock };
+  const D = { ELITE, MOBRESPAWN, MLVVAR, monAt, CAPTAIN, SEASTART, FREERESET, REQ, STN, reqMiss, resetCost, ITEMS, NOVLV, NOVEXP, LEGLV, LEGATK, LEGHP, legendNov, jobName, EGG, MASTERS, COS, COSK, GACHA, HELMS, CAPES, SHOPH, SHOPC, EVAMAX, CASH, CASHMUL, cashPrice, ENH, ENHMAX, enhB, MATN, SCROLL, XFER, SELLR, enhOf, MAXTOP, CAPBOSS, GUIDES, HOMESCROLL, ELEM, ELEMSK, ELEMSWAP, HIDDEN, SHOPW, SHOPA, TIERN, bonusText, LOOT, gearOk, legPool, POTMAX, BOSSRESPAWN, DARK, FIGHT_MS, POTCD, shopPrice, BOSSREGEN, AWSK, AWSKLV, AWSK_MULT, AWK, GUARD, awkFx, VERSION, NEWS, newsSince, EF, EFSK, CC_RES, CC_IMM, efOf, MAXLV2, capOf, bossZone, MAXSLOT, MOUNTS, MAIN, eff, effRate, SLOTN, DEFSLOTS, MOUNTLV, LEGI, LEGGOLD, APL, APRESET, STATS, fix, PETLV, PETSWAP, PETS, MAXLV, CL, SK, JOBLV, JOBATK, JOBHP, WEAPONS, ARMORS, SHOP, MON, GY, WH, WW, SEG, ROPES, MAPS, needExp, newChar, stats, addExp, skillLock };
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else root.RPGDATA = D;
 })(typeof window !== 'undefined' ? window : this);

@@ -789,7 +789,7 @@ function updShots(){for(const s of shots){s.x+=s.vx;if(s.vy)s.y+=s.vy;if(s.fall)
   shots=shots.filter(s=>s.life>0)}
 
 // ================= 怪物（伺服器同步） =================
-function mkLocalMon(sp,i,st){const m=MON[sp.t],seg=SEG[sp.s];return{i,t:sp.t,sp,seg:sp.s,x:st.x,tx:st.x,y:seg.y,hop:st.hop||0,f:st.f||1,hp:st.hp,max:st.max||m.hp,dark:st.dark||0,dead:st.dead,hurt:0,frozen:0,w:m.w,h:m.h}}
+function mkLocalMon(sp,i,st){const m=MON[sp.t],seg=SEG[sp.s],k=st.el?D.ELITE.size:1;return{i,t:sp.t,sp,seg:sp.s,x:st.x,tx:st.x,y:seg.y,hop:st.hop||0,f:st.f||1,hp:st.hp,max:st.max||m.hp,dark:st.dark||0,dead:st.dead,hurt:0,frozen:0,w:Math.round(m.w*k),h:Math.round(m.h*k),el:st.el||0,ea:st.ea||1,lv:st.lv||m.lv,a:st.a||m.atk,lt:-999}}
 let haz=[];const HCOL=['#b8f07a','#bfe8ff','#ff7a2a','#b46aff','#ffe680','#3affc8'];HCOL[10]='#ff9ad8';HCOL[11]='#ff9ad8';HCOL[12]='#3affc8';HCOL[13]='#bff6ff';HCOL[14]='#ff8a3a';
 // Boss 招式：伺服器決定招式與位置，每位玩家的畫面依預警範圍自行判定有沒有被打中
 function addBoss(d){const m=mons[d.i],now=performance.now();if(d.mob){if(m&&P&&Math.abs(P.x-d.x)<400)num(m.x,m.y-m.h-12,d.n,'ef','#ffb34d')}else if(m&&d.n&&P&&Math.abs(P.x-d.x)<560)toast(`${MON[m.t].name}：${d.n}！${d.rage?'（暴怒）':''}`);
@@ -849,7 +849,7 @@ function drawHaz(ox,oy){const now=performance.now(),col=HCOL[MI]||'#fff',blink=.
     else if(h.k==='safe'){if(t<0){b.globalAlpha=blink*.6;R(x-h.r,y-90,h.r*2,90,'#ff3b3b');b.globalAlpha=1;for(const sx0 of h.xs){const sx=Math.round(sx0-ox);b.globalAlpha=.55;R(sx-h.w/2,y-90,h.w,90,'#3aff7a');b.globalAlpha=1;R(sx-h.w/2,y-2,h.w,3,'#3aff7a')}}else{b.globalAlpha=Math.max(0,.8-t/500);R(x-h.r,y-90,h.r*2,90,col);b.globalAlpha=1}}}}
 function updMons(){updHaz();const p=P;for(const m of mons){if(m.dead)continue;if(m.hurt>0)m.hurt--;
   const dx=m.tx-m.x;m.x+=Math.abs(dx)>60?dx:dx*.25;
-  if(p&&!p.dead&&p.inv<=0&&!m.frozen&&(!MON[m.t].boss||bossCanHit(m.i))&&Math.abs(p.x-m.x)<(m.w/2+5)&&p.y>m.y-m.h+m.hop-2&&p.y-20<m.y+m.hop)hurtHero(MON[m.t].atk*(m.dark?D.DARK.atk:1),m.x)}}
+  if(p&&!p.dead&&p.inv<=0&&!m.frozen&&(!MON[m.t].boss||bossCanHit(m.i))&&Math.abs(p.x-m.x)<(m.w/2+5)&&p.y>m.y-m.h+m.hop-2&&p.y-20<m.y+m.hop)hurtHero((m.a||MON[m.t].atk)*(m.dark?D.DARK.atk:1),m.x)}}
 // ================= 海洋地圖機制（每個玩家自己判定；用時間同步，大家看到的節奏一樣） =================
 const MT=()=>Date.now();
 const curOn=()=>MT()%8000<5500;                                                      // 冰封海淵：海流吹 5.5 秒、停 2.5 秒
@@ -1395,7 +1395,10 @@ function drawSt(x,y,w,h,st){if(!st)return;const hw=Math.round(w/2);
   if(st&16){b.globalAlpha=.7;R(x-hw,y-1,w,2,'#b9a6ff');if(frame%30<15){R(x-3,y-h-8,6,2,'#b9a6ff');R(x-1,y-h-6,2,3,'#b9a6ff')}b.globalAlpha=1}
   if(st&32){for(let k=0;k<4;k++){const fy=(frame*.6+k*7)%14;b.globalAlpha=1-fy/14;R(x-hw+3+((k*9)%Math.max(4,w-4)),Math.round(y-h-fy),3,4,k%2?'#ffd23f':'#ff7a2a')}b.globalAlpha=1}
   if(st&64){for(let k=0;k<3;k++){const fy=(frame*.4+k*9)%16;b.globalAlpha=1-fy/16;R(x-hw+2+((k*11)%Math.max(4,w-3)),Math.round(y-h-fy),3,3,'#7aff7a')}b.globalAlpha=1}}
-function drawMon(m,ox,oy){if(m.dead)return;const d=MON[m.t],x=Math.round(m.x-ox),y=Math.round(m.y-oy+m.hop),f=m.f,W=m.hurt>8?'#ffffff':null,s=Math.sin(frame/12)*1;
+function drawMon(m,ox,oy){if(!m.el||m.dead)return drawMon0(m,ox,oy);const k=D.ELITE.size,x=Math.round(m.x-ox),y=Math.round(m.y-oy+m.hop),h=MON[m.t].h,pul=.55+.25*Math.sin(frame/10);
+  b.save();const g=b.createRadialGradient(x,y-h*k/2,4,x,y-h*k/2,h*k*.9);g.addColorStop(0,`rgba(255,210,63,${pul*.55})`);g.addColorStop(1,'rgba(255,210,63,0)');b.fillStyle=g;b.beginPath();b.ellipse(x,y-h*k/2,h*k*.9,h*k*.75,0,0,7);b.fill();
+  b.translate(x,y);b.scale(k,k);b.translate(-x,-y);b.shadowColor='#ffd23f';b.shadowBlur=10;drawMon0({...m,w:MON[m.t].w,h},ox,oy);b.restore()}
+function drawMon0(m,ox,oy){if(m.dead)return;const d=MON[m.t],x=Math.round(m.x-ox),y=Math.round(m.y-oy+m.hop),f=m.f,W=m.hurt>8?'#ffffff':null,s=Math.sin(frame/12)*1;
   if(m.dark){b.globalAlpha=.42+.1*Math.sin(frame/9);R(x-m.w/2-6,y-m.h-8,m.w+12,m.h+8,'#1a0626');b.globalAlpha=.85;for(let k=0;k<7;k++){const fx2=x-m.w/2+Math.round(k*m.w/6),fh=4+((frame/2+k*5)%9);R(fx2-1,y-m.h-8-fh,3,fh,k%2?'#a04aff':'#ff2a6a')}b.globalAlpha=.8;for(let k=0;k<8;k++){const a=frame/20+k*.785,rr=m.w/2+6;R(Math.round(x+Math.cos(a)*rr)-1,Math.round(y-m.h/2+Math.sin(a)*m.h/2)-1,3,3,k%2?'#a04aff':'#ff2a6a')}b.globalAlpha=1}
   R(x-m.w/2,Math.round(m.y-oy)-1,m.w,2,'#0004');
   switch(m.t){
@@ -1784,6 +1787,9 @@ function draw(){drawWorld();ctx.drawImage(buf,0,0,IW*S,IH*S);
   for(const n of nums){const a=Math.min(1,n.life/20),x=(n.x-ox)*S,y=(n.y-oy)*S-(56-n.life)*1.1;ctx.globalAlpha=a;
     const sz=n.k==='crit'?22:n.k==='dmg'||n.k==='hurt'?18:n.k==='odmg'||n.k==='ef'?15:13;ctx.font=`900 ${sz}px "Noto Sans TC",sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.strokeText(n.v,x,y);
     ctx.fillStyle=n.col||{dmg:'#ffb13b',crit:'#ff4dd2',odmg:'#d8d8e8',ocrit:'#c9a6ff',hurt:'#c084ff',heal:'#7dff9a',mp:'#8ab8ff',gold:'#ffd23f',exp:'#fff27a'}[n.k];ctx.fillText(n.v,x,y)}ctx.globalAlpha=1;
+  if(P){const used=[];for(const m of mons){const d=MON[m.t];if(m.dead||d.boss||d.trial||d.rival)continue;const dx=Math.abs(P.x-m.x),hit=frame-(m.lt||-999)<180;if(dx>300&&!hit)continue;
+    ctx.globalAlpha=hit?1:Math.max(0,Math.min(1,(300-dx)/50));const lv=m.lv||d.lv,g=lv-P.lv,col=m.el?'#ffd23f':g<=-10?'#9aa0b0':g>=10?'#ff5a5a':g>=5?'#ffa040':'#ffffff';
+    if(used.some(u=>Math.abs(u[0]-m.x)<70&&Math.abs(u[1]-m.y)<14)){ctx.globalAlpha=1;continue}used.push([m.x,m.y]);label(m.x,m.y+6,`${m.el?'★菁英 ':''}Lv${lv} ${d.name}`,col);ctx.globalAlpha=1}}
   for(const m of mons){if(m.dead||!MON[m.t].boss)continue;label(m.x,m.y+6,`Lv${MON[m.t].lv} ${m.dark?'☠ 暗黑':''}${MON[m.t].name}`,m.dark?'#d8a8ff':'#ffd23f');
     if(openBossOk(m)&&!BF[m.i]&&P&&Math.abs(P.x-m.x)<=Math.min(D.bossZone(m.t),m.w/2+70)+30)label(m.x,m.y-m.h-30,TOUCH?'搖桿往上：對話挑戰':'按 ↑ 對話挑戰','#9fffb0');
     else if(BF[m.i]&&!BF[m.i].u.has(myId))label(m.x,m.y-m.h-30,'戰鬥中','#c0c0d0')}
@@ -2326,7 +2332,7 @@ function connect(){if(sock){sock.removeAllListeners();sock.disconnect()}showPane
     if(P){P.x=d.x;P.y=GY;P.vx=0;P.vy=0;P.ground=true;P.rope=null;P.inv=90;P.map=MI;cam.x=clamp(P.x-IW/2,0,(MAPS[MI].xr||WW)-IW);cam.y=clamp(P.y-IH*.62,-60,WH-IH);fx.push({t:'poof',x:P.x,y:P.y-12,life:20,big:1})}
     if(P){if(d.pvp){P.hp=d.php;P.dead=0}else if(prevMI!=null&&MAPS[prevMI]&&(MAPS[prevMI].pvp||MAPS[prevMI].trial)){P.hp=P.max.hp;P.mp=P.max.mp;P.dead=0}}
     ready=true;ui()});
-  sock.on('st',d=>{for(const a of d.m){const m=mons[a[0]];if(!m)continue;m.tx=a[1];m.hop=a[2];m.f=a[3];m.hp=a[4];if(a[5]&&!m.dead){m.dead=1}else if(!a[5]&&m.dead){m.dead=0;m.x=m.tx}m.st=a[6]&127;m.dark=a[6]&128?1:0;m.frozen=a[6]&7;if(a[7])m.hurt=Math.max(m.hurt,9)}
+  sock.on('st',d=>{for(const a of d.m){const m=mons[a[0]];if(!m)continue;m.tx=a[1];m.hop=a[2];m.f=a[3];if(a[4]<m.hp)m.lt=frame;m.hp=a[4];if(a[5]&&!m.dead){m.dead=1}else if(!a[5]&&m.dead){m.dead=0;m.x=m.tx}m.st=a[6]&127;m.dark=a[6]&128?1:0;m.frozen=a[6]&7;if(a[7])m.hurt=Math.max(m.hurt,9)}
     const seen=new Set();for(const a of d.p){if(a[0]===myId)continue;seen.add(a[0]);upsertOther(a)}for(const id of [...others.keys()])if(!seen.has(id))others.delete(id)});
   sock.on('bimm',d=>{const m=mons[d.i];if(!m)return;num(m.x,m.y-m.h-6,'免疫','odmg');if(d.why==='talk'){if(!immTip2){immTip2=1;toast(`先走到 ${MON[m.t].name} 旁邊按「↑」對話，發起挑戰才打得到牠！`)}}else if(d.why==='busy')toast(`${MON[m.t].name} 正在和其他隊伍戰鬥`);else if(!immTip){immTip=1;toast('站進 Boss 腳下的紅色危險區才打得到牠！')}});
   sock.on('hits',d=>{const mine=d.by===myId;for(const [i,v,c,s,dk] of d.h){const m=mons[i];if(!m)continue;m.hurt=14;if(dk){num(m.x+rnd(-6,6),m.y-m.h-4,v,'dot',D.EF[dk].col);continue}num(m.x,m.y-m.h-6-(s||0)*11,v,mine?(c?'crit':'dmg'):(c?'ocrit':'odmg'))}});
@@ -2339,7 +2345,8 @@ function connect(){if(sock){sock.removeAllListeners();sock.disconnect()}showPane
   sock.on('bfTp',d=>{if(!P)return;P.x=d.x;P.y=d.y;P.rope=null;P.vx=0;P.vy=0;P.ground=true;P.mount=0;fx.push({t:'poof',x:P.x,y:P.y-12,life:18});toast('⚔️ 隊友發起了 Boss 戰，你被傳送到戰場！')});
   sock.on('bdark',d=>{const m=mons[d.i];if(m){m.dark=d.dark;m.max=d.max;m.hp=Math.min(m.hp,m.max)}});
   sock.on('kill',d=>{const m=mons[d.i];if(m){m.dead=1;m.hp=0;fx.push({t:'poof',x:m.x,y:m.y-m.h/2,life:20,big:MON[m.t].boss})}});
-  sock.on('respawn',d=>{const m=mons[d.i];if(m){delete BF[d.i];if(d.max)m.max=d.max;m.dark=d.dark||0;m.dead=0;m.hp=m.max;fx.push({t:'poof',x:m.x,y:m.y-m.h/2,life:14})}});
+  sock.on('elite',d=>{mons[d.i]=mkLocalMon(d.sp,d.i,d);delete BF[d.i];fx.push({t:'poof',x:d.x,y:SEG[d.sp.s].y-20,life:20,big:1})});
+  sock.on('respawn',d=>{const m=mons[d.i];if(m){delete BF[d.i];if(d.max)m.max=d.max;if(d.lv)m.lv=d.lv;if(d.a)m.a=d.a;m.dark=d.dark||0;m.dead=0;m.hp=m.max;fx.push({t:'poof',x:m.x,y:m.y-m.h/2,life:14})}});
   sock.on('drop',list=>{for(const x of list)drops.push({...x,ty:x.y,y:x.fy,vy:-2.6})});
   sock.on('dgone',d=>{drops=drops.filter(x=>x.id!==d.id)});
   sock.on('stomp',d=>{if(P&&!P.dead&&bossCanHit(d.i)&&P.ground&&P.inv<=0&&Math.abs(P.x-d.x)<85&&Math.abs(P.y-GY)<10)hurtHero(d.atk,d.x);fx.push({t:'wave',x:d.x,y:GY,life:24})});
