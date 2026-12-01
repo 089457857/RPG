@@ -176,6 +176,16 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
 .ptab{width:100%;border-collapse:collapse;font-size:12px}.ptab td,.ptab th{border-bottom:1px solid #ffffff1c;padding:4px 6px;text-align:left}.ptab td:last-child,.ptab th:last-child{text-align:right}
 .gcres{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin:6px 0}.gci{background:#10142a;border:2px solid #ffffff1c;border-radius:10px;padding:8px;font-size:12px;font-weight:800;animation:gcpop .4s both}
 .gci.rare{border-color:#c9a6ff;box-shadow:0 0 12px #c9a6ff66}.gci.leg{border-color:#ffd23f;box-shadow:0 0 18px #ffd23faa;background:#2a2410}@keyframes gcpop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+#qTrack{position:absolute;left:8px;top:58px;z-index:5;max-width:230px;font:600 11px "Noto Sans TC",sans-serif;color:#fff;display:flex;flex-direction:column;gap:3px;pointer-events:auto}
+#qTrack .qth{align-self:flex-start;font:700 12px "Noto Sans TC",sans-serif;color:#ffd640;background:#000a;border:1px solid #fff4;border-radius:8px;padding:3px 9px;min-height:26px;cursor:pointer}
+#qTrack .qtr{background:#0009;border-left:3px solid #ffd640;border-radius:6px;padding:3px 7px;cursor:pointer;display:flex;flex-direction:column;line-height:1.35}
+#qTrack .qtr.qs-ready{border-left-color:#7dff9a}#qTrack .qtr b{font-size:11px;color:#ffe9a8}#qTrack .qtr span{color:#dfe6f5}#qTrack .qtr.qs-ready span{color:#7dff9a}
+.qdot{display:inline-block;min-width:16px;padding:0 4px;border-radius:8px;background:#ff4a5a;color:#fff;font-size:11px;line-height:16px;text-align:center}
+.qtag{font-size:11px;padding:1px 6px;border-radius:6px;background:#334;color:#cfe;vertical-align:middle}.q-main{background:#7a5a10;color:#ffe9a8}.q-side{background:#20506a;color:#cfefff}.q-job{background:#5a2a6a;color:#f0d0ff}.q-daily{background:#215a35;color:#c8ffd8}.q-ach{background:#6a2a2a;color:#ffd0d0}
+.qdesc{line-height:1.7;margin:6px 0}.qg{position:relative;display:flex;justify-content:space-between;gap:8px;background:#0005;border-radius:6px;padding:4px 8px;margin:4px 0;overflow:hidden;font-size:13px}.qg span,.qg b{position:relative;z-index:1}.qg i{position:absolute;left:0;top:0;bottom:0;background:#ffd64033}
+.qlist{display:flex;flex-direction:column;gap:6px;margin:8px 0}.qitem{display:flex;align-items:center;gap:8px;text-align:left;font:inherit;color:var(--ink);background:#0006;border:1px solid #fff3;border-radius:8px;padding:8px 10px;cursor:pointer;min-height:40px}.qitem b{flex:1}
+.qs-avail{color:#ffd640}.qs-ready{color:#7dff9a}.qs-active{color:#9fd6ff}.qs-done{color:#9aa}
+.qcards{display:flex;flex-direction:column;gap:8px;margin-top:8px;max-height:52vh;overflow:auto}.qcard{background:#0005;border:1px solid #fff2;border-radius:10px;padding:8px 10px}.qcard.qs-done{opacity:.55}.qcard p{margin:4px 0;font-size:13px;line-height:1.6;color:var(--ink)}.qcard .qh{display:flex;justify-content:space-between;gap:8px}.qcard .qh em{font-style:normal;font-size:12px}
 #mmBtn{position:absolute;right:8px;top:8px;z-index:5;font:700 12px "Noto Sans TC",sans-serif;color:#fff;background:#000a;border:1px solid #fff4;border-radius:8px;padding:4px 10px;min-height:28px;cursor:pointer}
 body.fs #mmBtn{top:62px}
 .wm{display:grid;gap:12px;max-height:62vh;overflow:auto;padding-right:4px}
@@ -203,7 +213,7 @@ body.fs #mmBtn{top:62px}
   <div class="top"><h1>屁眼王國大冒險</h1><span class="netinfo" id="net">連線中…</span></div>
   <p class="sub">連線版 2D 橫向捲軸打怪：和朋友在同一張地圖一起打怪，一起出手的人都分得到經驗。從戰五渣開始，10 級拜師選職業，25、40、55、70 級轉職，組隊挑戰虛空之主搶傳說武器。</p>
   <div class="frame">
-    <div class="screen" id="screen"><button type="button" id="mmBtn" aria-expanded="false">小地圖 ▾</button>
+    <div class="screen" id="screen"><button type="button" id="mmBtn" aria-expanded="false">小地圖 ▾</button><div id="qTrack" hidden></div>
       <canvas id="cv"></canvas>
       <div class="ov" id="title">
         <div class="panel" id="authPanel" hidden>
@@ -251,7 +261,7 @@ body.fs #mmBtn{top:62px}
         <div class="b xp"><i id="uXp"></i><span id="uXpT"></span></div>
       </div>
       <button class="btn sm menub" id="menuBtn" type="button" aria-expanded="false" aria-label="選單">☰</button>
-      <div class="inv"><span class="g" id="uGold">0</span><span class="g" id="uDia" style="color:#7fd3ff">0 💎</span><button class="slot" type="button" id="potSlot" aria-label="喝紅藥水"><b id="uPot">0</b>紅藥 <span data-kl="pot">Q</span></button><button class="slot" type="button" id="ethSlot" aria-label="喝藍藥水"><b id="uEth">0</b>藍藥 <span data-kl="eth">W</span></button><button class="slot" type="button" id="homeSlot" aria-label="回城卷軸"><b id="uHome">0</b>回城 <span data-kl="home">H</span></button><button class="btn sm" id="mapBtn">地圖</button><button class="btn sm" id="keyBtn">按鍵</button><button class="btn sm" id="pvpBtn">PVP</button><button class="btn sm" id="ptBtn">隊伍</button><button class="btn sm" id="skBtn">技能</button><button class="btn sm" id="apBtn">能力<span class="badge" id="apBadge" hidden></span></button><button class="btn sm" id="bagBtn">背包</button><button class="btn sm" id="gearBtn2">裝備</button><button class="btn sm" id="cashBtn">💎 商城</button><button class="btn sm" id="petBtn">寵物</button><button class="btn sm" id="infoBtn">角色</button><button class="btn sm" id="fsBtn">全螢幕</button><button class="btn sm" id="resetBtn">換角</button><button class="btn sm" id="acctBtn">帳號</button><button class="btn sm" id="gmBtn" style="display:none">GM</button><span class="pwa-tip" id="pwaTip">想要沒有網址列的全螢幕？用 Safari／Chrome 開啟後選「加入主畫面」，從桌面圖示進入遊戲。</span></div>
+      <div class="inv"><span class="g" id="uGold">0</span><span class="g" id="uDia" style="color:#7fd3ff">0 💎</span><button class="slot" type="button" id="potSlot" aria-label="喝紅藥水"><b id="uPot">0</b>紅藥 <span data-kl="pot">Q</span></button><button class="slot" type="button" id="ethSlot" aria-label="喝藍藥水"><b id="uEth">0</b>藍藥 <span data-kl="eth">W</span></button><button class="slot" type="button" id="homeSlot" aria-label="回城卷軸"><b id="uHome">0</b>回城 <span data-kl="home">H</span></button><button class="btn sm" id="qBtn">任務<span class="badge" id="qBadge" hidden></span></button><button class="btn sm" id="mapBtn">地圖</button><button class="btn sm" id="keyBtn">按鍵</button><button class="btn sm" id="pvpBtn">PVP</button><button class="btn sm" id="ptBtn">隊伍</button><button class="btn sm" id="skBtn">技能</button><button class="btn sm" id="apBtn">能力<span class="badge" id="apBadge" hidden></span></button><button class="btn sm" id="bagBtn">背包</button><button class="btn sm" id="gearBtn2">裝備</button><button class="btn sm" id="cashBtn">💎 商城</button><button class="btn sm" id="petBtn">寵物</button><button class="btn sm" id="infoBtn">角色</button><button class="btn sm" id="fsBtn">全螢幕</button><button class="btn sm" id="resetBtn">換角</button><button class="btn sm" id="acctBtn">帳號</button><button class="btn sm" id="gmBtn" style="display:none">GM</button><span class="pwa-tip" id="pwaTip">想要沒有網址列的全螢幕？用 Safari／Chrome 開啟後選「加入主畫面」，從桌面圖示進入遊戲。</span></div>
     </div>
     <div class="chat" id="chat" hidden>
       <div class="log" id="log" aria-live="polite"></div>
@@ -263,6 +273,8 @@ body.fs #mmBtn{top:62px}
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="/rpg-data.js"></script>
+<script src="/quest-core.js"></script>
+<script src="/rpg-quests.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -328,9 +340,9 @@ const others=new Map();let sock=null,myId=null,myName='',ready=false,hitQ=[],onl
 const K={};
 function applyMe(m){if(!m)return;SPD=SPD0*(m.pet==='baihu'?1.2:1);const keep=P?{hp:P.hp,mp:P.mp}:null;
   if(!P)P={x:MAPS[m.map||0].start,y:GY,vx:0,vy:0,f:1,ground:true,rope:null,inv:0,cd:{atk:0,s1:0,s2:0,s3:0,s4:0,s5:0,s6:0},act:0,actK:'',drop:0,walk:0,dead:0,clone:0,mount:0,bf:{rage:0,bless:0,wing:0,shield:0}};
-  for(const k of ['awk','ag','cap','nm','rnN','gm','cls','lv','exp','gold','pot','eth','base','job','wep','arm','map','pet','ap','st','slots','mounts','mnt','own','shopW','shopA','lookW','lookA','elem','enh','mat','helm','cape','dia','cos','pity','wear','slain','guide','gmOk','walked','items','eggK','eggQ','frV','seen'])P[k]=m[k];
+  for(const k of ['awk','ag','cap','nm','rnN','gm','cls','lv','exp','gold','pot','eth','base','job','wep','arm','map','pet','ap','st','slots','mounts','mnt','own','shopW','shopA','lookW','lookA','elem','enh','mat','helm','cape','dia','cos','pity','wear','slain','guide','gmOk','walked','items','eggK','eggQ','frV','seen','q','title','titles'])P[k]=m[k];
   $('#gmBtn').style.display=m.gmOk?'':'none';
-  P.max=m.max||D.stats(P);P.hp=keep?Math.min(keep.hp,P.max.hp):P.max.hp;P.mp=keep?Math.min(keep.mp,P.max.mp):P.max.mp;ui()}
+  P.max=m.max||D.stats(P);P.hp=keep?Math.min(keep.hp,P.max.hp):P.max.hp;P.mp=keep?Math.min(keep.mp,P.max.mp):P.max.mp;ui();qTrackDraw()}
 
 // ================= 輸入 =================
 // ================= 守護靈覺醒 =================
@@ -436,7 +448,7 @@ function updHero(){const p=P;if(p.dead){if(!p.ground){p.vy=Math.min(MAXF,p.vy+G)
     return}
   const upTap=tap('up');
   if((K.up||upTap)&&p.ground&&!cc){
-    for(const n of npcsHere())if(Math.abs(p.x-n.x)<16&&Math.abs(p.y-(n.y||GY))<12){K.up=false;n.kind==='shop'?openShop(n):n.kind==='boat'?openBoat():n.kind==='smith'?openSmith():n.kind==='guide'?useGuide(n):n.kind==='master'?openMaster(n):openJob();return}
+    for(const n of npcsHere())if(Math.abs(p.x-n.x)<16&&Math.abs(p.y-(n.y||GY))<12){K.up=false;if(qNpc(n))return;n.kind==='shop'?openShop(n):n.kind==='boat'?openBoat():n.kind==='smith'?openSmith():n.kind==='guide'?useGuide(n):n.kind==='master'?openMaster(n):openJob();return}
     if(myArena()){for(const pt of MAPS[MI].portals)if(Math.abs(p.x-pt.x)<18){K.up=false;toast('Boss 戰進行中，被空氣牆困住了，打倒牠才能離開！');return}}
     // 站在傳送門上時優先進傳送門，不會被附近的 Boss 對話擋住
     for(const pt of MAPS[MI].portals)if(Math.abs(p.x-pt.x)<18&&Math.abs(p.y-GY)<1){K.up=false;usePortal(pt);return}
@@ -971,7 +983,7 @@ function heroRevived(){$('#deadOv').hidden=true}
 $('#deadOk').onclick=()=>{if(!P||!P.dead){heroRevived();return}if(MAPS[MI].pvp==='duel'){heroRevived();return}if(reviving)return;reviving=true;
   sock.emit('revive',{},()=>{reviving=false;P.dead=0;P.hp=P.max.hp;P.mp=Math.round(P.max.mp*.5);P.inv=120;heroRevived();ui()})};
 function updDrops(){const p=P;for(const d of drops){if(d.vy!==null){d.vy+=G*.7;d.y+=d.vy;if(d.vy>0&&d.y>=d.ty){d.y=d.ty;d.vy=null}}
-  if(p&&!p.dead&&!d.pend&&Math.abs(p.x-d.x)<12&&Math.abs(p.y-d.y)<22&&!potFull(d)){d.pend=true;sock.emit('pick',{id:d.id},r=>{d.pend=false;if(r&&r.ok){drops=drops.filter(x=>x.id!==d.id);if(r.t&&r.t.startsWith('mnt:')){if(r.leg&&r.leg.mnt){toast(`🐎 獲得坐騎「${D.MOUNTS[r.leg.mnt].n}」！到「角色 → 坐騎」換上`);fx.push({t:'lvup',x:P.x,y:P.y,life:90})}else toast(`已經有這個坐騎了，換成 30,000 金幣`)}else if(r.t&&r.t.startsWith('item:')){const it=D.ITEMS[r.t.slice(5)]||{};toast(`${it.icon||'📦'} 撿到「${it.n||'物品'}」！放在背包的「物品」欄`);if(r.t==='item:egg')fx.push({t:'lvup',x:P.x,y:P.y,life:90})}else if(r.t==='leg'||r.t==='myth'){const L=r.leg||{},tn=r.t==='leg'?'傳說':'神話';if(L.name){toast(`${r.t==='myth'?'🌌':'✦'} 獲得${tn}${L.kind==='w'?'武器':L.kind==='a'?'防具':'坐騎'}「${L.name}」！到「角色 → ${L.kind==='m'?'坐騎':'裝備欄'}」換上`);fx.push({t:'lvup',x:P.x,y:P.y,life:120})}else toast(`${tn}裝備已經全部收集完了，換成 ${(L.gold||0).toLocaleString()} 金幣`)}else num(d.x,d.y-14,r.t==='gold'?`+${r.v} 金`:r.t==='pot'?'紅藥水':'藍藥水',r.t==='gold'?'gold':'heal')}})}}}
+  if(p&&!p.dead&&!d.pend&&Math.abs(p.x-d.x)<12&&Math.abs(p.y-d.y)<22&&!potFull(d)){d.pend=true;sock.emit('pick',{id:d.id},r=>{d.pend=false;if(r&&r.ok){drops=drops.filter(x=>x.id!==d.id);if(r.t&&r.t.startsWith('mnt:')){if(r.leg&&r.leg.mnt){toast(`🐎 獲得坐騎「${D.MOUNTS[r.leg.mnt].n}」！到「角色 → 坐騎」換上`);fx.push({t:'lvup',x:P.x,y:P.y,life:90})}else toast(`已經有這個坐騎了，換成 30,000 金幣`)}else if(r.t&&r.t.startsWith('q:')){const it=RQ.QITEM[r.t.slice(2)]||{};toast(`${it.icon||'📜'} 撿到任務道具「${it.n||'任務道具'}」`)}else if(r.t&&r.t.startsWith('item:')){const it=D.ITEMS[r.t.slice(5)]||{};toast(`${it.icon||'📦'} 撿到「${it.n||'物品'}」！放在背包的「物品」欄`);if(r.t==='item:egg')fx.push({t:'lvup',x:P.x,y:P.y,life:90})}else if(r.t==='leg'||r.t==='myth'){const L=r.leg||{},tn=r.t==='leg'?'傳說':'神話';if(L.name){toast(`${r.t==='myth'?'🌌':'✦'} 獲得${tn}${L.kind==='w'?'武器':L.kind==='a'?'防具':'坐騎'}「${L.name}」！到「角色 → ${L.kind==='m'?'坐騎':'裝備欄'}」換上`);fx.push({t:'lvup',x:P.x,y:P.y,life:120})}else toast(`${tn}裝備已經全部收集完了，換成 ${(L.gold||0).toLocaleString()} 金幣`)}else num(d.x,d.y-14,r.t==='gold'?`+${r.v} 金`:r.t==='pot'?'紅藥水':'藍藥水',r.t==='gold'?'gold':'heal')}})}}}
 let immTip=0,immTip2=0,BF={},potFullT=0;
 function potFull(d){if((d.t!=='pot'&&d.t!=='eth')||(P[d.t]||0)<D.POTMAX)return false;if(performance.now()-potFullT>3000){potFullT=performance.now();toast(`${d.t==='pot'?'紅':'藍'}藥水已經帶滿 ${D.POTMAX} 瓶了`)}return true}
 // ================= Boss 戰：對話開戰、空氣牆 =================
@@ -993,8 +1005,8 @@ function num(x,y,v,k,col){nums.push({x,y,v:String(v),k,col,life:56})}
 function toast(m){msg=m;msgT=170}
 
 // ================= 其他玩家 =================
-function upsertOther(a){const [id,name,cls,job,wep,lv,x,y,f,act,rope,dead,hp,clone,pet,mount,st,awEl,lw,la,elem,hm,cp,w1,w2,w3,w4,w5,fk]=a;if(id===myId||!CL[cls])return;let o=others.get(id);
-  if(!o){o={id,x,y,walk:0,chat:'',chatT:0};others.set(id,o)}Object.assign(o,{fk:fk||0,name,cls,job,wep,lv,tx:x,ty:y,f,rope,dead,hp,clone,pet,mount,st:st||0,lw:lw??wep,la:la??0,elem:elem||'',hm:hm||0,cp:cp||0,wear:{fashion:w1||'',wlook:w2||'',clook:w3||'',hlook:w4||'',dragon:w5||''}});if(awEl>=0){const t0=performance.now()-awEl;if(o.awT0==null||Math.abs(o.awT0-t0)>500)o.awT0=t0}else o.awT0=null;if(act&&!o.act)o.act=10}
+function upsertOther(a){const [id,name,cls,job,wep,lv,x,y,f,act,rope,dead,hp,clone,pet,mount,st,awEl,lw,la,elem,hm,cp,w1,w2,w3,w4,w5,fk,tt]=a;if(id===myId||!CL[cls])return;let o=others.get(id);
+  if(!o){o={id,x,y,walk:0,chat:'',chatT:0};others.set(id,o)}Object.assign(o,{fk:fk||0,tt:tt||'',name,cls,job,wep,lv,tx:x,ty:y,f,rope,dead,hp,clone,pet,mount,st:st||0,lw:lw??wep,la:la??0,elem:elem||'',hm:hm||0,cp:cp||0,wear:{fashion:w1||'',wlook:w2||'',clook:w3||'',hlook:w4||'',dragon:w5||''}});if(awEl>=0){const t0=performance.now()-awEl;if(o.awT0==null||Math.abs(o.awT0-t0)>500)o.awT0=t0}else o.awT0=null;if(act&&!o.act)o.act=10}
 function updOthers(){for(const o of others.values()){const dx=o.tx-o.x,dy=o.ty-o.y;if(Math.abs(dx)>80||Math.abs(dy)>80){o.x=o.tx;o.y=o.ty}else{o.x+=dx*.3;o.y+=dy*.3}
   o.ground=Math.abs(dy)<.5&&!o.rope;if(Math.abs(dx)>.3&&o.ground)o.walk++;if(o.act>0)o.act--;if(o.chatT>0)o.chatT--;if(o.lvT>0)o.lvT--}}
 // 倒地：一坨大便，旁邊有蒼蠅繞
@@ -1754,7 +1766,7 @@ function drawWorld(){const ox=cam.x,oy=cam.y,pal=curPal();
   drawMech(ox,oy);
   for(const n of npcsHere())drawNPC(n,ox,oy);
   for(const pt of MAPS[MI].portals)drawPortal(pt,ox,oy);
-  for(const d of drops){const x=Math.round(d.x-ox),y=Math.round(d.y-oy)-(d.vy===null?Math.round(Math.abs(Math.sin(frame/10+d.x))*2):0);if(d.t==='item:egg'){const wb=Math.round(Math.sin(frame/7)*1.5);b.globalAlpha=.3+.25*Math.sin(frame/6);R(x-9,y-20,18,20,'#ffe680');b.globalAlpha=1;R(x-4+wb,y-13,8,12,'#f4ecd8');R(x-3+wb,y-15,6,2,'#f4ecd8');R(x-2+wb,y-16,4,1,'#f4ecd8');R(x-3+wb,y-10,2,2,'#e0703a');R(x+1+wb,y-6,2,2,'#e0703a');R(x-2+wb,y-4,1,1,'#e0703a');R(x+2+wb,y-12,1,3,'#ffffff');if(frame%30<6)R(x+5,y-18,1,1,'#ffffff')}else if(d.t.startsWith('mnt:')){b.globalAlpha=.35+.3*Math.sin(frame/6);R(x-9,y-18,18,18,'#7affc8');b.globalAlpha=1;R(x-5,y-10,10,3,'#c8463a');R(x-6,y-12,3,4,'#8a5a2b');R(x+3,y-12,3,4,'#8a5a2b');R(x-4,y-7,2,5,'#ffd23f');R(x+2,y-7,2,5,'#ffd23f');R(x-4,y-3,8,2,'#ffd23f')}else if(d.t==='myth'){b.globalAlpha=.45+.3*Math.sin(frame/5);R(x-10,y-26,20,26,frame%20<10?'#7a2aff':'#00ffd5');b.globalAlpha=1;R(x-1,y-20,2,16,'#ffffff');R(x-5,y-8,10,2,'#ffe680');R(x-3,y-22,6,3,'#ff2a6a');for(let k=0;k<3;k++)R(x-8+((frame+k*7)%16),y-24+((frame*2+k*9)%22),1,1,'#fff')}else if(d.t==='leg'){b.globalAlpha=.4+.3*Math.sin(frame/6);R(x-8,y-22,16,22,'#ff4fd8');b.globalAlpha=1;R(x-1,y-16,2,12,'#ffe680');R(x-4,y-6,8,2,'#ff4fd8');R(x-1,y-4,2,3,'#8a4a2a');R(x-2,y-18,4,2,'#ffffff')}else if(d.t==='gold'){R(x-3,y-6,6,6,'#ffd23f');R(x-2,y-5,2,2,'#fff6c0');R(x-3,y-1,6,1,'#c8921c')}else{R(x-2,y-8,4,2,'#ddd');R(x-3,y-6,6,6,d.t==='pot'?'#ff4d5e':'#3d8bff');R(x-2,y-5,2,2,'#ffffffa0')}}
+  for(const d of drops){const x=Math.round(d.x-ox),y=Math.round(d.y-oy)-(d.vy===null?Math.round(Math.abs(Math.sin(frame/10+d.x))*2):0);if(d.t==='item:egg'){const wb=Math.round(Math.sin(frame/7)*1.5);b.globalAlpha=.3+.25*Math.sin(frame/6);R(x-9,y-20,18,20,'#ffe680');b.globalAlpha=1;R(x-4+wb,y-13,8,12,'#f4ecd8');R(x-3+wb,y-15,6,2,'#f4ecd8');R(x-2+wb,y-16,4,1,'#f4ecd8');R(x-3+wb,y-10,2,2,'#e0703a');R(x+1+wb,y-6,2,2,'#e0703a');R(x-2+wb,y-4,1,1,'#e0703a');R(x+2+wb,y-12,1,3,'#ffffff');if(frame%30<6)R(x+5,y-18,1,1,'#ffffff')}else if(d.t.startsWith('q:')){b.globalAlpha=.3+.25*Math.sin(frame/6);R(x-7,y-16,14,16,'#ffd640');b.globalAlpha=1;R(x-4,y-12,8,10,'#f4e3b5');R(x-5,y-13,10,2,'#c8921c');R(x-5,y-3,10,2,'#c8921c');R(x-2,y-10,4,1,'#8a5a2b');R(x-2,y-7,4,1,'#8a5a2b')}else if(d.t.startsWith('mnt:')){b.globalAlpha=.35+.3*Math.sin(frame/6);R(x-9,y-18,18,18,'#7affc8');b.globalAlpha=1;R(x-5,y-10,10,3,'#c8463a');R(x-6,y-12,3,4,'#8a5a2b');R(x+3,y-12,3,4,'#8a5a2b');R(x-4,y-7,2,5,'#ffd23f');R(x+2,y-7,2,5,'#ffd23f');R(x-4,y-3,8,2,'#ffd23f')}else if(d.t==='myth'){b.globalAlpha=.45+.3*Math.sin(frame/5);R(x-10,y-26,20,26,frame%20<10?'#7a2aff':'#00ffd5');b.globalAlpha=1;R(x-1,y-20,2,16,'#ffffff');R(x-5,y-8,10,2,'#ffe680');R(x-3,y-22,6,3,'#ff2a6a');for(let k=0;k<3;k++)R(x-8+((frame+k*7)%16),y-24+((frame*2+k*9)%22),1,1,'#fff')}else if(d.t==='leg'){b.globalAlpha=.4+.3*Math.sin(frame/6);R(x-8,y-22,16,22,'#ff4fd8');b.globalAlpha=1;R(x-1,y-16,2,12,'#ffe680');R(x-4,y-6,8,2,'#ff4fd8');R(x-1,y-4,2,3,'#8a4a2a');R(x-2,y-18,4,2,'#ffffff')}else if(d.t==='gold'){R(x-3,y-6,6,6,'#ffd23f');R(x-2,y-5,2,2,'#fff6c0');R(x-3,y-1,6,1,'#c8921c')}else{R(x-2,y-8,4,2,'#ddd');R(x-3,y-6,6,6,d.t==='pot'?'#ff4d5e':'#3d8bff');R(x-2,y-5,2,2,'#ffffffa0')}}
   for(const m of mons)drawZone(m,ox,oy);
   for(const m of mons)drawMon(m,ox,oy);
   drawArena(ox,oy);
@@ -1902,10 +1914,13 @@ function draw(){drawWorld();ctx.drawImage(buf,0,0,IW*S,IH*S);
   if(P&&P.hold){const h=P.hold,x=(P.x-cam.x)*S,y=(P.y-cam.y-44)*S;let r,col,tx;if(h.H.mode==='charge'){r=Math.min(1,h.t/D.HOLDK.cmax);col=r>=1?'#ffe680':'#ff9a3a';tx=r>=1?'蓄滿':'蓄力'}else{r=1-h.t/(h.H.mode==='hold'?D.HOLDK.hmax:D.HOLDK.chmax);col=h.H.mode==='hold'?'#ff5a8a':'#9affb0';tx=h.H.mode==='hold'?'x'+Math.min(D.HOLDK.rampMax,1+D.HOLDK.ramp*h.t/60).toFixed(2):'引導'}ctx.fillStyle='#000b';ctx.fillRect(x-31,y-3,62,10);ctx.fillStyle=col;ctx.fillRect(x-30,y-2,60*r,8);ctx.font='900 11px "Noto Sans TC",sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(tx,x,y-6)}
   drawMini();ctx.textAlign='center';
   {const ar=myArena();if(ar){const left=Math.max(0,ar.left-(performance.now()-ar.t0)),mm=Math.floor(left/60000),ss=Math.floor(left/1000)%60;ctx.textAlign='center';ctx.font='900 15px "Noto Sans TC",sans-serif';ctx.fillStyle='#000a';ctx.fillRect(SW/2-70,88,140,24);ctx.fillStyle=left<60000?'#ff6a6a':'#f0d8ff';ctx.fillText(`⚔ Boss 戰 ${mm}:${String(ss).padStart(2,'0')}`,SW/2,105)}}
-  for(const o of others.values()){label(o.x,o.y+3,`${inParty(o.id)?'👥':''}${o.name}　Lv${o.lv} ${D.jobName(o)}`,inParty(o.id)?'#7dff9a':'#9fe0ff');if(o.chatT>0)bubble(o.x,o.y-34,o.chat)}
+  for(const o of others.values()){label(o.x,o.y+3,`${inParty(o.id)?'👥':''}${o.tt?'〔'+o.tt+'〕':''}${o.name}　Lv${o.lv} ${D.jobName(o)}`,inParty(o.id)?'#7dff9a':'#9fe0ff');if(o.chatT>0)bubble(o.x,o.y-34,o.chat)}
   if(MI===0)for(const n of MAPS[0].npcs){if(n.kind!=='master')continue;const st=MSTATE[n.cls];if(st&&st.t>0)bubble(n.x,GY-46,st.say)}
+  if(P&&P.q!==undefined)for(const n of npcsHere()){const mk=QE.mark(P,n.name);if(!mk)continue;const x=(n.x-ox)*S,y=((n.y||GY)-60-oy)*S+Math.sin(frame/12)*3*S/2;if(x<-80||x>SW+80)continue;
+    const t=mk==='ready'?'毛病好了！':'我有毛病';ctx.font='900 13px "Noto Sans TC",sans-serif';const w=ctx.measureText(t).width+14;ctx.fillStyle=mk==='ready'?'#7dff9a':'#ffd640';ctx.strokeStyle='#000';ctx.lineWidth=2;
+    ctx.beginPath();ctx.roundRect(x-w/2,y-10,w,20,8);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(x-5,y+10);ctx.lineTo(x+5,y+10);ctx.lineTo(x,y+16);ctx.closePath();ctx.fill();ctx.fillStyle='#1a1206';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
   for(const z of ctxTxt.splice(0)){ctx.font='900 11px sans-serif';ctx.fillStyle='#ffffffc0';ctx.fillText(z[2],z[0]*S,z[1]*S)}
-  if(P){label(P.x,P.y+3,`${P.nm||myName}${P.gm?'［GM］':''}　${D.jobName(P)}`,'#fff');if(P.chatT>0)bubble(P.x,P.y-34,P.chat)}
+  if(P){label(P.x,P.y+3,`${P.title?'〔'+P.title+'〕':''}${P.nm||myName}${P.gm?'［GM］':''}　${D.jobName(P)}`,'#fff');if(P.chatT>0)bubble(P.x,P.y-34,P.chat)}
   ctx.textAlign='left';ctx.font='700 12px "Noto Sans TC",sans-serif';ctx.fillStyle='#000a';const nt=`此地圖 ${others.size+1} 人`,ntw=ctx.measureText(nt).width+14,nx=document.body.classList.contains('fs')?SW-ntw-8:8;ctx.fillRect(nx,8,ntw,20);ctx.fillStyle='#7dff9a';ctx.fillText(nt,nx+7,22);
   let hudY=32;if(party)hudY+=party.members.filter(m=>m.uid!==myId).length*27;
   if(P&&P.awk&&D.GUARD[P.cls]){const g=D.GUARD[P.cls],aw=awkFxC(P),cd=Math.max(0,(P.awCdEnd||0)-performance.now()),pw=190,px=document.body.classList.contains('fs')?SW-pw-8:8,py=hudY;
@@ -1997,8 +2012,50 @@ function openElem(){const E=D.ELEM,first=!P.elem;openPop(`<h2>🐉 選擇龍的�
   <div class="jobs">${Object.entries(E).map(([k,e])=>`<div class="job${P.elem===k?' cur':''}"><b style="color:${e.col}">${e.n}</b><p>技能效果：${D.EF[e.ef].n}</p><p>Lv ${D.PETLV} 龍魂加成：${e.soul}</p><button class="btn${P.elem===k?'':' pri'} sm" data-el="${k}" ${P.elem===k?'disabled':''}>${P.elem===k?'目前屬性':first?'選這個':'更換'}</button></div>`).join('')}</div>
   <div class="row"><button class="btn" data-close="1">${first?'等一下再選':'離開'}</button></div>`,bt=>{if(bt.dataset.close){closePop();return}
   const e=bt.dataset.el;if(e){bt.disabled=true;sock.emit('elem',{e},r=>{if(!r||!r.ok){toast(r&&r.msg||'無法選擇');bt.disabled=false;return}applyMe(r.me);toast(`龍覺醒了「${E[e].n}」之力！`);closePop();ui()})}})}
-function openJob(n){const c=CL[P.cls],sk=SK[P.cls],mn=(D.MASTERS[P.cls]||{}).name||'師傅';const render=()=>{const next=P.job<4?P.job+1:null,req=next?JOBLV[next]:0,can=next&&P.lv>=req;
-  openPop(`<h2>${esc(mn)}</h2><p class="sub" style="margin:0">${next?(can?`你已經達到 Lv ${req}！接受轉職試煉，在試煉之地一個人打倒「${MON['trial'+next].name}」，就能轉職成「${c.jobs[next]}」。試煉官的招式預警比較長、傷害也比較低，失敗了可以無限重試，不會扣經驗。`:`等你到 Lv ${req}，就能轉職成「${c.jobs[next]}」。`):'你已經完成所有轉職，是真正的強者了！'}</p>
+// ================= 任務系統（核心在 quest-core.js，資料在 rpg-quests.js）=================
+const RQ=window.RPGQUEST,QE=QuestCore.make({defs:RQ.defs,check:RQ.check,day:RQ.day});
+const qDef=id=>QE.Q[id];
+const qProgHtml=id=>QE.prog(P,id).map(g=>`<div class="qg"><span>${esc(g.label)}</span><b>${g.cur.toLocaleString()} / ${g.n.toLocaleString()}</b><i style="width:${Math.round(100*g.cur/g.n)}%"></i></div>`).join('');
+const qStatN={avail:'可以接',active:'進行中',ready:'可以回報',done:'完成',locked:'未解鎖'};
+// 走到 NPC 旁邊按 ↑：有任務就先跳任務對話，沒有就照原本的功能
+function qNpc(n,force){const L=QE.forNpc(P,n.name);if(!L.length)return false;
+  const cont=()=>{closePop();n.kind==='shop'?openShop(n):n.kind==='boat'?openBoat():n.kind==='smith'?openSmith():n.kind==='guide'?useGuide(n):n.kind==='master'?openMaster(n):openJob()};
+  const one=id=>{const d=qDef(id),s=QE.status(P,id);openPop(`<h2>${esc(d.name)} <span class="qtag q-${d.type}">${RQ.TYPEN[d.type]}</span></h2><p class="sub qdesc">${esc(d.desc).replace(/\n/g,'<br>')}</p>${s==='avail'?'':qProgHtml(id)}<p class="keys">獎勵：${esc(RQ.rewardText(d.reward||{},P))}</p>
+    <div class="row"><button class="btn" data-qback="1">返回</button>${s==='avail'?`<button class="btn pri" data-qacc="${id}">接受任務</button>`:s==='ready'?`<button class="btn pri" data-qturn="${id}">回報任務</button>`:`<button class="btn" disabled>還沒完成</button>`}</div>`,bt=>{
+      if(bt.dataset.qback)return list();
+      if(bt.dataset.qacc){bt.disabled=true;sock.emit('qAccept',{id},r=>{if(!r||!r.ok){toast(r&&r.msg||'接不了這個任務');return list()}toast(`📜 接下任務「${d.name}」`);setTimeout(()=>{qTrackDraw();one(id)},60)})}
+      if(bt.dataset.qturn){bt.disabled=true;sock.emit('qTurnIn',{id},r=>{if(!r||!r.ok){toast(r&&r.msg||'還不能回報');return list()}qGot(d,r);setTimeout(()=>{qTrackDraw();if(QE.forNpc(P,n.name).length)list();else closePop()},60)})}})};
+  const list=()=>{const L2=QE.forNpc(P,n.name);if(!L2.length)return cont();
+    openPop(`<h2>${esc(n.name)}</h2><div class="qlist">${L2.map(({id,s})=>{const d=qDef(id);return `<button class="qitem" data-qone="${id}"><span class="qtag q-${d.type}">${RQ.TYPEN[d.type]}</span><b>${esc(d.name)}</b><em class="qs-${s}">${qStatN[s]}</em></button>`}).join('')}</div><div class="row"><button class="btn" data-qother="1">做別的事</button></div>`,bt=>{if(bt.dataset.qone)one(bt.dataset.qone);if(bt.dataset.qother)cont()})};
+  list();return true}
+function qGot(d,r){const g=r.got||{},bits=[];if(g.exp)bits.push(`經驗 +${g.exp.toLocaleString()}`);if(g.gold)bits.push(`金幣 +${g.gold.toLocaleString()}`);const rw=r.reward||{};if(rw.dia)bits.push(`💎 +${rw.dia}`);if(rw.title)bits.push(`稱號「${rw.title}」`);
+  toast(`✅ 「${d.name}」完成！${bits.join('、')}`);fx.push({t:'lvup',x:P.x,y:P.y,life:60})}
+// 任務選單：主線／支線／轉職／每日／成就＋稱號
+let qTab='main';
+function openQuests(){const render=()=>{const L=QE.list(P),tabs=['main','side','job','daily','ach'];
+  const cnt=t=>(L[t]||[]).filter(x=>x.s==='ready').length;
+  let body='';const items=(L[qTab]||[]).filter(x=>qTab==='ach'||x.s!=='done').concat(qTab==='ach'?[]:(L[qTab]||[]).filter(x=>x.s==='done'));
+  if(!items.length)body=`<p class="keys">${qTab==='daily'&&P.lv<5?'每日任務 Lv 5 開放。':qTab==='side'?'到處找找頭上寫著「我有毛病」的 NPC。':qTab==='job'?'到達轉職等級後，回像素村找你的師傅。':'目前沒有任務。'}</p>`;
+  for(const {id,s} of items){const d=qDef(id),how=d.type==='daily'||d.type==='ach'?'':s==='avail'?`找「${d.npc}」接任務`:s==='ready'?`回去找「${d.to||d.npc}」回報`:'';
+    body+=`<div class="qcard qs-${s}"><div class="qh"><b>${esc(d.name)}</b><em class="qs-${s}">${qStatN[s]}</em></div><p>${esc(d.desc).replace(/\n/g,'<br>')}</p>${s==='avail'?'':qProgHtml(id)}<p class="keys">獎勵：${esc(RQ.rewardText(d.reward||{},P))}${how?`　·　${esc(how)}`:''}</p>
+      ${(d.type==='daily'||d.type==='ach')&&s==='ready'?`<button class="btn pri sm" data-qclaim="${id}">領取獎勵</button>`:''}${(d.type==='main'||d.type==='side'||d.type==='job')&&(s==='active'||s==='ready')?`<button class="btn sm" data-qab="${id}">放棄</button>`:''}</div>`}
+  if(qTab==='ach'){const T=P.titles||[];body+=`<h3>稱號</h3><p class="keys">頭上名字前面會顯示目前的稱號。</p><div class="tabs"><button class="btn sm${!P.title?' on':''}" data-qtitle="">不顯示</button>${T.map(t=>`<button class="btn sm${P.title===t?' on':''}" data-qtitle="${esc(t)}">${esc(t)}</button>`).join('')}</div>`}
+  openPop(`<h2>📜 任務</h2><div class="tabs">${tabs.map(t=>`<button class="btn sm${qTab===t?' on':''}" data-qt="${t}">${RQ.TYPEN[t]}${cnt(t)?` <b class="qdot">${cnt(t)}</b>`:''}</button>`).join('')}</div>${qTab==='daily'?`<p class="keys">每天 00:00（台灣時間）重置。</p>`:''}<div class="qcards">${body}</div><div class="row"><button class="btn" data-close="1">關閉</button></div>`,bt=>{
+    if(bt.dataset.close)return closePop();if(bt.dataset.qt){qTab=bt.dataset.qt;return render()}
+    if(bt.dataset.qclaim){bt.disabled=true;const id=bt.dataset.qclaim;sock.emit('qClaim',{id},r=>{if(!r||!r.ok){toast(r&&r.msg||'還不能領');return render()}qGot(qDef(id),r);setTimeout(()=>{render();qTrackDraw()},60)})}
+    if(bt.dataset.qab){const id=bt.dataset.qab;if(bt.dataset.sure){sock.emit('qAbandon',{id},()=>setTimeout(()=>{render();qTrackDraw()},60))}else{bt.dataset.sure='1';bt.textContent='確定放棄？進度會歸零'}}
+    if(bt.dataset.qtitle!==undefined){sock.emit('setTitle',{t:bt.dataset.qtitle},()=>setTimeout(render,60))}})};render()}
+// 追蹤欄：畫面左上角，可以收起來
+let qTrackOff=false;try{qTrackOff=localStorage.getItem('pyan-qtrack')==='0'}catch(e){}
+function qTrackDraw(){const el=$('#qTrack');if(!el)return;if(!P||!inWorld){el.hidden=true;return}const T=QE.tracked(P);
+  const ready=QE.list(P),rd=['daily','ach'].reduce((a,t)=>a+(ready[t]||[]).filter(x=>x.s==='ready').length,0);
+  const bg=$('#qBadge');if(bg){const all=Object.values(ready).flat().filter(x=>x.s==='ready').length;bg.hidden=!all;bg.textContent=all||''}
+  if(!T.length&&!rd){el.hidden=true;return}el.hidden=false;
+  el.innerHTML=`<button type="button" class="qth" data-qtog="1">📜 任務${rd?` <b class="qdot">${rd}</b>`:''} ${qTrackOff?'▸':'▾'}</button>${qTrackOff?'':T.slice(0,3).map(({id,s})=>{const d=qDef(id),pg=QE.prog(P,id);
+    return `<div class="qtr qs-${s}"><b>${esc(d.name)}</b>${s==='ready'?`<span>✔ ${d.type==='daily'?'到任務選單領獎':'回去找「'+esc(d.to||d.npc)+'」'}</span>`:pg.filter(g=>g.cur<g.n).map(g=>`<span>${esc(g.label)} ${g.cur}/${g.n}</span>`).join('')}</div>`}).join('')}`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-qtog]');if(b){qTrackOff=!qTrackOff;try{localStorage.setItem('pyan-qtrack',qTrackOff?'0':'1')}catch(x){}qTrackDraw()}else if(e.target.closest('#qTrack .qtr'))openQuests()});
+function openJob(n){const c=CL[P.cls],sk=SK[P.cls],mn=(D.MASTERS[P.cls]||{}).name||'師傅';const render=()=>{const next=P.job<4?P.job+1:null,req=next?JOBLV[next]:0,jq=next&&QE.Q[`j${next}_${P.cls}`],jqs=jq?QE.status(P,jq.id):'done',lvOk=next&&P.lv>=req,can=lvOk&&(jqs==='done'||P.gmOk);
+  openPop(`<h2>${esc(mn)}</h2><p class="sub" style="margin:0">${next&&lvOk&&!can?`你已經達到 Lv ${req}了。先完成我的考驗「${jq.name}」（${jqs==='avail'?'跟我說話接任務':jqs==='ready'?'已經完成，回報給我':'進行中，看任務選單'}），我才讓你接受轉職試煉。`:next?(can?`你已經達到 Lv ${req}！接受轉職試煉，在試煉之地一個人打倒「${MON['trial'+next].name}」，就能轉職成「${c.jobs[next]}」。試煉官的招式預警比較長、傷害也比較低，失敗了可以無限重試，不會扣經驗。`:`等你到 Lv ${req}，就能轉職成「${c.jobs[next]}」。`):'你已經完成所有轉職，是真正的強者了！'}</p>
     <div class="jobs">${c.jobs.map((j,i)=>`<div class="job${i===P.job?' cur':''}${i<P.job?' done':''}"><b>${['初始','一轉','二轉','三轉','四轉'][i]}　${j}</b><p>${i===0?'Lv 1 · '+c.desc:`Lv ${JOBLV[i]} · ${c.jobDesc[i]}`}</p><p>技能：${Object.entries(sk).filter(([k,v])=>k!=='atk'&&tierOf(v)===i).map(([k,v])=>`<b style="font-size:14px">${v.n}</b>`).join('、')}</p>${i>0?`<p>能力：攻擊 ×${JOBATK[i]}、HP/MP ×${JOBHP[i]}、爆擊 +${i*3}%</p>`:''}</div>`).join('')}</div>
     ${P.cls==='dragon'&&P.job>=1?`<h3>龍的屬性</h3><div class="job"><b style="color:${P.elem?D.ELEM[P.elem].col:'#ccc'}">${P.elem?D.ELEM[P.elem].n:'還沒選擇'}</b><p>${P.elem?'更換屬性要 '+D.ELEMSWAP.toLocaleString()+' 金幣':'第一次選擇免費'}</p><button class="btn sm" data-elsw="1">${P.elem?'更換屬性':'選擇屬性'}</button></div>`:''}
     ${!next?awkJobHtml():''}
@@ -2372,7 +2429,7 @@ $('#gmBtn').onclick=()=>{if(P&&$('#pop').hidden)openGM()};
 $('#acctBtn').onclick=()=>{if($('#pop').hidden)openAcct()};$('#acctBtn2').onclick=()=>openAcct();$('#logoutBtn').onclick=()=>logout();$('#aRecover').onclick=()=>openRecover();
 $('#skBtn').onclick=()=>{if(P&&$('#pop').hidden)openSkills()};
 $('#apBtn').onclick=()=>{if(P&&$('#pop').hidden)openAP()};
-$('#petBtn').onclick=()=>{if(P&&$('#pop').hidden)openPet()};$('#mapBtn').onclick=()=>{if(P&&$('#pop').hidden)openWorldMap()};$('#keyBtn').onclick=()=>{if($('#pop').hidden)openKeys()};kbBuild();$('#bagBtn').onclick=()=>{if(P&&$('#pop').hidden)openBag()};$('#gearBtn2').onclick=()=>{if(P&&$('#pop').hidden)openGear()};$('#cashBtn').onclick=()=>{if(P&&$('#pop').hidden)openCash()};
+$('#petBtn').onclick=()=>{if(P&&$('#pop').hidden)openPet()};$('#mapBtn').onclick=()=>{if(P&&$('#pop').hidden)openWorldMap()};$('#qBtn').onclick=()=>{if(P&&$('#pop').hidden)openQuests()};$('#keyBtn').onclick=()=>{if($('#pop').hidden)openKeys()};kbBuild();$('#bagBtn').onclick=()=>{if(P&&$('#pop').hidden)openBag()};$('#gearBtn2').onclick=()=>{if(P&&$('#pop').hidden)openGear()};$('#cashBtn').onclick=()=>{if(P&&$('#pop').hidden)openCash()};
 function chatLog(html){const l=$('#log');const p=document.createElement('p');p.innerHTML=html;l.appendChild(p);while(l.children.length>60)l.firstChild.remove();l.scrollTop=l.scrollHeight}
 $('#chatForm').onsubmit=e=>{e.preventDefault();const t=$('#chatIn').value.trim();if(t&&sock)sock.emit('chat',{t});$('#chatIn').value='';$('#chatIn').blur()};
 $('#chatIn').addEventListener('keydown',e=>{if(e.key==='Escape'){$('#chatIn').value='';$('#chatIn').blur()}});
@@ -2443,6 +2500,7 @@ function connect(){if(sock){sock.removeAllListeners();sock.disconnect()}showPane
     if(P){P.x=d.x;P.y=GY;P.vx=0;P.vy=0;P.ground=true;P.rope=null;P.inv=90;P.map=MI;cam.x=clamp(P.x-IW/2,0,(MAPS[MI].xr||WW)-IW);cam.y=clamp(P.y-IH*.62,-60,WH-IH);fx.push({t:'poof',x:P.x,y:P.y-12,life:20,big:1})}
     if(P){if(d.pvp){P.hp=d.php;P.dead=0}else if(prevMI!=null&&MAPS[prevMI]&&(MAPS[prevMI].pvp||MAPS[prevMI].trial)){P.hp=P.max.hp;P.mp=P.max.mp;P.dead=0}}
     ready=true;ui()});
+  sock.on('qUp',d=>{if(!P)return;P.q=d.q;for(const r of d.ready||[])toast(r.type==='daily'?`📜 每日「${r.name}」達成！打開任務選單領獎`:r.type==='ach'?`🏅 成就「${r.name}」達成！打開任務選單領獎`:`📜 「${r.name}」完成了，回去回報吧！`);qTrackDraw()});
   sock.on('st',d=>{for(const a of d.m){const m=mons[a[0]];if(!m)continue;m.tx=a[1];m.hop=a[2];m.f=a[3];if(a[4]<m.hp)m.lt=frame;m.hp=a[4];if(a[5]&&!m.dead){m.dead=1}else if(!a[5]&&m.dead){m.dead=0;m.x=m.tx}m.st=a[6]&127;m.dark=a[6]&128?1:0;m.frozen=a[6]&7;if(a[7])m.hurt=Math.max(m.hurt,9)}
     const seen=new Set();for(const a of d.p){if(a[0]===myId)continue;seen.add(a[0]);upsertOther(a)}for(const id of [...others.keys()])if(!seen.has(id))others.delete(id)});
   sock.on('bimm',d=>{const m=mons[d.i];if(!m)return;num(m.x,m.y-m.h-6,'免疫','odmg');if(d.why==='talk'){if(!immTip2){immTip2=1;toast(`先走到 ${MON[m.t].name} 旁邊按「↑」對話，發起挑戰才打得到牠！`)}}else if(d.why==='busy')toast(`${MON[m.t].name} 正在和其他隊伍戰鬥`);else if(!immTip){immTip=1;toast('站進 Boss 腳下的紅色危險區才打得到牠！')}});

@@ -4,11 +4,16 @@
 const path = require('path');
 const fs = require('fs');
 const D = require('./rpg-data');
+const QC = require('./quest-core');
+const RQ = require('./rpg-quests');
+const QE = QC.make({ defs: RQ.defs, check: RQ.check, day: RQ.day });
 
 module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html', routes = ['/'] }) {
   const pick = f => { const a = path.join(dir, 'public', f); return fs.existsSync(a) ? a : path.join(dir, f); };
   app.get(routes, (req, res) => res.sendFile(pick(page)));
   app.get('/rpg-data.js', (req, res) => res.type('application/javascript').sendFile(pick('rpg-data.js')));
+  app.get('/quest-core.js', (req, res) => res.type('application/javascript').sendFile(pick('quest-core.js')));
+  app.get('/rpg-quests.js', (req, res) => res.type('application/javascript').sendFile(pick('rpg-quests.js')));
   // 手機「加入主畫面」：從桌面圖示開啟時沒有網址列，以全螢幕遊玩
   app.get('/manifest.webmanifest', (req, res) => res.type('application/manifest+json').send(JSON.stringify({
     name: '屁眼王國大冒險', short_name: '屁眼王國', start_url: '/', scope: '/', display: 'fullscreen', orientation: 'landscape', background_color: '#0b1020', theme_color: '#0b1020',
@@ -73,6 +78,23 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
   }
   function me(uid) { const c = char(uid); return c ? { ...c, max: D.stats(c), gmOk: isGM(uid), dia: (S.users[uid] && S.users[uid].dia) || 0, cos: (S.users[uid] && S.users[uid].cos) || [], pity: (S.users[uid] && S.users[uid].pity) || 0, wear: c.wear || {} } : null; }
   const pushMe = uid => ns.to('u:' + uid).emit('me', me(uid));
+  // ---------------- 任務系統 ----------------
+  function qReward(uid, c, r) {   // 發任務獎勵
+    const got = { exp: 0, gold: 0 };
+    if (r.lvx) { got.exp = RQ.expOf(r, c); const lv0 = c.lv, up = D.addExp(c, got.exp); if (up) { got.up = 1; got.newJob = D.JOBLV.some(j => j > lv0 && j <= c.lv); } }
+    got.gold = (r.gold || 0) + (r.goldLv ? r.goldLv * c.lv : 0); c.gold += got.gold;
+    if (r.dia && S.users[uid]) S.users[uid].dia = (S.users[uid].dia || 0) + r.dia;
+    if (r.pot) c.pot = Math.min(D.POTMAX, (c.pot || 0) + r.pot); if (r.eth) c.eth = Math.min(D.POTMAX, (c.eth || 0) + r.eth);
+    c.mat = c.mat || {}; if (r.home) c.mat.home = (c.mat.home || 0) + r.home;
+    if (r.mat) for (const [k, v] of Object.entries(r.mat)) c.mat[k] = (c.mat[k] || 0) + v;
+    if (r.title) { c.titles = c.titles || []; if (!c.titles.includes(r.title)) c.titles.push(r.title); if (!c.title) c.title = r.title; }
+    return got;
+  }
+  function qEvent(uid, c, ev) {   // 送事件給任務核心，有進度就通知玩家
+    const ch = QE.event(c, ev); if (!ch.length) return;
+    const ready = ch.filter(id => QE.status(c, id) === 'ready').map(id => ({ id, name: QE.Q[id].name, type: QE.Q[id].type }));
+    ns.to('u:' + uid).emit('qUp', { q: c.q, ready });
+  }
 
   // ---------------- 模擬 ----------------
   const TICK = 1000 / 30;
@@ -267,7 +289,7 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
       ns.to(w.room).volatile.emit('st', { m, p });   // 網路塞住時丟掉舊的狀態，不要排隊造成延遲
     }
   }, 100);
-  function playerPub(pl) { const c = char(pl.uid) || {}; return [pl.uid, nameOf(pl.uid), c.cls, c.job || 0, c.wep || 0, c.lv || 1, Math.round(pl.x), Math.round(pl.y), pl.f, pl.act || 0, pl.rope ? 1 : 0, pl.dead ? 1 : 0, pl.hpPct ?? 100, pl.clone ? 1 : 0, c.pet || '', pl.mount || 0, plMask(pl, Date.now()), awkEl(pl, Date.now()), c.lookW ?? c.wep ?? 0, c.lookA ?? c.arm ?? 0, c.elem || '', c.helm || 0, c.cape || 0, ...['fashion', 'wlook', 'clook', 'hlook', 'dragon'].map(k => (c.wear && c.wear[k]) || ''), pl.fk ? 1 : 0]; }
+  function playerPub(pl) { const c = char(pl.uid) || {}; return [pl.uid, nameOf(pl.uid), c.cls, c.job || 0, c.wep || 0, c.lv || 1, Math.round(pl.x), Math.round(pl.y), pl.f, pl.act || 0, pl.rope ? 1 : 0, pl.dead ? 1 : 0, pl.hpPct ?? 100, pl.clone ? 1 : 0, c.pet || '', pl.mount || 0, plMask(pl, Date.now()), awkEl(pl, Date.now()), c.lookW ?? c.wep ?? 0, c.lookA ?? c.arm ?? 0, c.elem || '', c.helm || 0, c.cape || 0, ...['fashion', 'wlook', 'clook', 'hlook', 'dragon'].map(k => (c.wear && c.wear[k]) || ''), pl.fk ? 1 : 0, c.title || '']; }
 
   // ---------------- 擊殺與經驗 ----------------
   function kill(w, m, killer) {
@@ -335,6 +357,14 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
           const id = w.dseq++, dr = { id, t: 'item:egg', v: 1, x: clamp(m.x - 14, 10, D.WW - 10), y, until: now + 90000, fy: y - m.w * .5, own: uid }; w.drops.set(id, dr);
           ns.to('u:' + uid).emit('drop', [dr]); ns.to('u:' + uid).emit('notice', { t: '🥚 怪物掉出了一顆發光的龍蛋！快去撿起來' });
         }
+      }
+      qEvent(uid, c, { t: 'kill', mon: m.t, lv: m.lv || d.lv, boss: !!d.boss, dark: !!m.dark, map: m.mi, cnt: ['kill', ...(d.boss ? ['boss'] : []), ...(d.boss && m.dark ? ['dark'] : [])] });
+      for (const nd of QE.needDrops(c)) {   // 任務掉落物：只有身上有任務時才掉，只有自己撿得到
+        const g = nd.g, src = g.src || {}, dr0 = RQ.DROP[m.t];
+        if (src.mon && !src.mon.includes(m.t)) continue; if (src.lv && !((m.lv || d.lv) >= src.lv[0] && (m.lv || d.lv) <= src.lv[1])) continue;
+        if (Math.random() >= (g.rate || (dr0 && dr0.rate) || .4)) continue;
+        const id = w.dseq++, dr = { id, t: 'q:' + g.id, v: 1, x: clamp(m.x + rnd(-16, 16), 10, D.WW - 10), y, until: now + 60000, fy: y - m.w * .5, own: uid }; w.drops.set(id, dr);
+        ns.to('u:' + uid).emit('drop', [dr]); break;
       }
       const lv0 = c.lv, up = D.addExp(c, e);
       ns.to('u:' + uid).emit('gain', { exp: e, lv: c.lv, up, newJob: up && D.JOBLV.some(j => j > lv0 && j <= c.lv) });
@@ -492,7 +522,7 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
       // 同一個帳號只留一個連線在世界裡
       for (const w2 of allWorlds()) w2.players.delete(uid);
       { const c0 = char(uid); if (c0 && !world) { let fresh = 0; if (!c0.seen) { c0.seen = D.MAPINFO.map((x, i) => i).filter(i => D.MAPINFO[i].hi && D.MAPINFO[i].hi <= c0.lv); fresh = 1; }   // 舊角色：比自己等級低的地圖當作去過
-        if (!c0.seen.includes(mi)) { c0.seen.push(mi); ns.to('u:' + uid).emit('seen', { mi }); } if (fresh) setTimeout(() => pushMe(uid), 50); } }
+        if (!c0.seen.includes(mi)) { c0.seen.push(mi); ns.to('u:' + uid).emit('seen', { mi }); } if (fresh) setTimeout(() => pushMe(uid), 50); qEvent(uid, c0, { t: 'map', map: mi, cnt: [] }); } }
       w.players.set(uid, pl); socket.join(w.room);
       if (isPvp(w)) { const st = D.stats(char(uid)); pl.pmax = st.hp * D.PVPHP; pl.php = pl.pmax; pl.prot = Date.now() + 2500; pl.hpPct = 100; }
       else { pl.php = null; }
@@ -710,7 +740,8 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
       if ((d.t === 'pot' || d.t === 'eth') && (c[d.t] || 0) >= D.POTMAX) return ack && ack({ ok: false, full: 1, msg: `${d.t === 'pot' ? '紅' : '藍'}藥水最多帶 ${D.POTMAX} 瓶` });
       w.drops.delete(id);
       let leg = null;
-      if (d.t === 'gold') c.gold += d.v;
+      if (d.t.startsWith('q:')) { qEvent(uid, c, { t: 'item', id: d.t.slice(2), cnt: ['qitem'] }); save(); return ack && ack({ ok: true, t: d.t }); }
+      if (d.t === 'gold') { c.gold += d.v; qEvent(uid, c, { t: 'pick', id: 'gold', cnt: ['pickGold'] }); }
       else if (d.t.startsWith('mnt:')) {
         const id = d.t.slice(4), mt = D.MOUNTS[id];
         if (!mt || c.mounts.includes(id)) { c.gold += 30000; leg = { mntDup: mt ? mt.n : '' }; }
@@ -1018,12 +1049,34 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
       D.fix(c); save(); pushMe(uid); ack && ack({ ok: true, me: me(uid) });
       ns.to(w.room).emit('sys', { t: cls === 'dragon' ? `🐉 ${nameOf(uid)} 的龍蛋孵化了！拜入龍語者門下，成為「巨龍使者」！` : `🎓 ${nameOf(uid)} 拜入${D.MASTERS[cls].name}門下，成為「${D.CL[cls].jobs[0]}」！` });
     });
+    const npcHere = name => { if (!w) return false; const M = D.MAPS[w.mi]; return (M.npcs || (M.town ? D.NPCS || [] : [])).some(n => n.name === name) || (w.mi === 0 && Object.values(D.MASTERS).some(m => m.name === name)); };
+    socket.on('qAccept', ({ id } = {}, ack) => {
+      const c = char(uid), d = QE.Q[id]; if (!c || !d) return ack && ack({ ok: false });
+      if (d.npc && !npcHere(d.npc)) return ack && ack({ ok: false, msg: `要找「${d.npc}」接這個任務` });
+      const r = QE.accept(c, id); if (r.ok) { save(); pushMe(uid); } ack && ack(r);
+    });
+    socket.on('qTurnIn', ({ id } = {}, ack) => {
+      const c = char(uid), d = QE.Q[id]; if (!c || !d) return ack && ack({ ok: false });
+      if (!npcHere(d.to || d.npc)) return ack && ack({ ok: false, msg: `要回去找「${d.to || d.npc}」回報` });
+      const r = QE.turnIn(c, id); if (!r.ok) return ack && ack(r);
+      const got = qReward(uid, c, r.reward); save(); pushMe(uid); ack && ack({ ok: true, got, reward: r.reward });
+      if (d.type === 'main') ns.to('u:' + uid).emit('notice', { t: `📜 主線「${d.name}」完成！` });
+    });
+    socket.on('qClaim', ({ id } = {}, ack) => {
+      const c = char(uid); if (!c) return ack && ack({ ok: false });
+      const r = QE.claim(c, id); if (!r.ok) return ack && ack(r);
+      const got = qReward(uid, c, r.reward); save(); pushMe(uid); ack && ack({ ok: true, got, reward: r.reward });
+      if (r.reward.title) ns.to(w ? w.room : 'm0').emit('sys', { t: `🏅 ${nameOf(uid)} 獲得了稱號「${r.reward.title}」！` });
+    });
+    socket.on('qAbandon', ({ id } = {}, ack) => { const c = char(uid); if (!c) return; const r = QE.abandon(c, id); if (r.ok) { save(); pushMe(uid); } ack && ack(r); });
+    socket.on('setTitle', ({ t } = {}, ack) => { const c = char(uid); if (!c) return; if (t && !(c.titles || []).includes(t)) return ack && ack({ ok: false }); c.title = t || ''; save(); pushMe(uid); ack && ack({ ok: true }); });
     socket.on('trial', (_, ack) => {
       const c = char(uid); if (!c) return ack && ack({ ok: false });
       if (c.cls === 'novice') return ack && ack({ ok: false, msg: '戰五渣要先拜師才能轉職' });
       const next = c.job + 1; if (next > 4) return ack && ack({ ok: false, msg: '已經完成所有轉職' });
       if (c.lv < D.JOBLV[next]) return ack && ack({ ok: false, msg: `需要 Lv ${D.JOBLV[next]}` });
       if (!w || w.mi !== 0) return ack && ack({ ok: false, msg: '要在像素村找你的師傅' });
+      if (!isGM(uid) && QE.Q[`j${next}_${c.cls}`] && QE.status(c, `j${next}_${c.cls}`) !== 'done') return ack && ack({ ok: false, msg: '要先完成師傅的轉職任務，才能接受轉職試煉' });
       const tw = mkWorld(8, [{ t: 'trial' + next, s: 0, a: 1000, b: 1600 }], 'trial:' + uid); trials.set(uid, tw);
       ret = { mi: 0, x: 120 }; ack && ack({ ok: true }); enter(8, 300, tw);
       socket.emit('notice', { t: `轉職試煉開始！打倒「${D.MON['trial' + next].name}」就能轉職成「${D.CL[c.cls].jobs[next]}」` });
@@ -1123,6 +1176,7 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
       const c = char(uid); if (!c) return;
       if (w && D.MAPS[w.mi].pvp === 'arena') { ack && ack({ ok: true }); const m = D.MAPS[7]; enter(7, Math.round(rnd(m.lo, m.hi))); return; }   // 競技場：場內復活
       if (w && (D.MAPS[w.mi].pvp || D.MAPS[w.mi].trial)) { ack && ack({ ok: true }); if (D.MAPS[w.mi].trial) socket.emit('notice', { t: '試煉失敗了，沒關係！回轉職教官那裡隨時可以再挑戰（不會扣經驗）' }); goRet(); return; }
+      qEvent(uid, c, { t: 'death' });
       const home = (w && D.MAPS[w.mi].home) || 0;   // 深淵海溝、潮聲港倒下 → 在潮聲港復活
       c.exp = Math.max(0, c.exp - Math.floor(D.needExp(c.lv) * .06)); c.map = home; save(); pushMe(uid); ack && ack({ ok: true }); enter(home, D.MAPS[home].start);
     });
