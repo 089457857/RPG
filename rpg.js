@@ -662,7 +662,7 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
       for (const h of list.slice(0, 20)) {
         if (++rate.n > 60) break;
         const m = w.mons[h.m | 0]; if (!m || m.dead || m.hp <= 0) continue;
-        if (Math.abs(m.x - pl.x) > 360) continue;
+        if (Math.abs(m.x - pl.x) > 280) continue;
         const fin = h.fin && now < (pl.finUntil || 0), mult = clamp(+h.mult || 1, .1, fin ? 6 : 3.2), cb = clamp(+h.cb || 0, 0, 40);
         const crit = Math.random() * 100 < st.crit + cb;
         const boss = D.MON[m.t].boss;
@@ -1089,7 +1089,7 @@ module.exports = function attachRPG({ io, app, S, save, dir, page = 'index.html'
         if (++rate.n > 40) break;
         const tu = String(h.u), o = w.players.get(tu), tc = char(tu); if (!o || !tc || tu === uid || !(o.php > 0)) continue;
         if (du && tu !== (du.a === uid ? du.b : du.a)) continue;
-        if (now < (o.prot || 0) || Math.abs(o.x - pl.x) > 360) continue;
+        if (now < (o.prot || 0) || Math.abs(o.x - pl.x) > 280) continue;
         const { dmg, crit } = pvpDamage(c, tc, o, h, now, pl);
         o.php = Math.max(0, o.php - dmg); o.hpPct = Math.round(o.php / o.pmax * 100);
         if (now - (pl.agT || 0) >= 1000) { pl.agT = now; addAg(uid, pl, D.AWK.perSec * .5); }   // PVP 覺醒值累積減半

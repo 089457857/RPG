@@ -116,7 +116,7 @@
   for (const c in REBAL.cd) for (const k in REBAL.cd[c]) { SK[c][k].cd = REBAL.cd[c][k]; if (REBAL.dm[c] && REBAL.dm[c][k]) SK[c][k].dm = REBAL.dm[c][k]; }
   // ---- 角色平衡（2026-11-29）：依定位調整單體招(s)／範圍招(a)的傷害與受傷倍率(dr) ----
   // 戰士坦克、法師範圍清怪王、刺客單體最痛但脆、射手遠程穩定、格鬥家近戰半坦、機械戰士砲台範圍、惡魔吸血續戰、天使輔助、巨龍使者中距離範圍
-  const ROLE = {"warrior":{"s":1,"a":1,"dr":0.767},"mage":{"s":0.95,"a":1.25,"dr":1.031},"rogue":{"s":1.5,"a":0.55,"dr":1.106},"archer":{"s":1.1,"a":0.8,"dr":0.991},"brawler":{"s":1.05,"a":1.15,"dr":0.844},"mech":{"s":0.85,"a":1.3,"dr":0.876},"demon":{"s":1,"a":1,"dr":1.033},"angel":{"s":0.9,"a":1.05,"dr":0.947},"dragon":{"s":0.95,"a":1.1,"dr":0.89}}, ROLEAOE = {"warrior":["s2","s4","s5","s6","c1","c2","b3","c3","b4"],"mage":["s1","s2","s3","s4","s5","s6","c1","c2","b3","b4","c4"],"rogue":["s4","s5","s6","c1","c2","c3","b4"],"archer":["s1","s2","s3","s4","s5","s6","c2","b3","c3","b4"],"brawler":["s1","s3","s5","s6","a0","c2","c3","b4"],"mech":["s1","s2","s4","s6","a0","c1","b3","c3","c4"],"demon":["s2","s4","s5","s6","a0","c2","b3","c3","b4","c4"],"angel":["s2","s5","s6","a0","c1","c2","c3","c4"],"dragon":["s2","a0","s3","c1","s4","c2","s5","c3","s6","c4"]};
+  const ROLE = {"warrior":{"s":0.9,"a":1.1,"dr":0.767},"mage":{"s":0.95,"a":1.1,"dr":1.031},"rogue":{"s":1.75,"a":0.55,"dr":1.106},"archer":{"s":1.05,"a":0.8,"dr":0.991},"brawler":{"s":1,"a":1.3,"dr":0.844},"mech":{"s":0.8,"a":1.4,"dr":0.876},"demon":{"s":0.9,"a":0.85,"dr":1.033},"angel":{"s":0.9,"a":1.1,"dr":0.947},"dragon":{"s":1,"a":1.05,"dr":0.89}}, ROLEAOE = {"warrior":["s2","s4","s5","s6","c1","c2","b3","c3","b4"],"mage":["s1","s2","s3","s4","s5","s6","c1","c2","b3","b4","c4"],"rogue":["s4","s5","s6","c1","c2","c3","b4"],"archer":["s1","s2","s3","s4","s5","s6","c2","b3","c3","b4"],"brawler":["s1","s3","s5","s6","a0","c2","c3","b4"],"mech":["s1","s2","s4","s6","a0","c1","b3","c3","c4"],"demon":["s2","s4","s5","s6","a0","c2","b3","c3","b4","c4"],"angel":["s2","s5","s6","a0","c1","c2","c3","c4"],"dragon":["s2","a0","s3","c1","s4","c2","s5","c3","s6","c4"]};
   for (const c in ROLE) { const r = ROLE[c], A = new Set(ROLEAOE[c]); CL[c].dr = r.dr; for (const k in SK[c]) { const sk = SK[c][k]; if (!sk || k === 'atk' || sk.g && /^(buff|heal|mpheal|blink)$/.test(sk.g.type)) continue; sk.dm = Math.round((sk.dm || 1) * (A.has(k) ? r.a : r.s) * 1000) / 1000; } }
   const efOf = (cls, c) => { const s = new Set(Object.values(EFSK[cls] || {})); if (cls === 'dragon' && c && ELEM[c.elem]) s.add(ELEM[c.elem].ef); return s; };
   // 還沒開放給一般玩家的職業（只有 GM 能建立）
@@ -1073,6 +1073,10 @@
     angel: { s1: { mode: 'chan', kind: 'heal', pct: .025 } },
     demon: { s1: { mode: 'chan', kind: 'drain', len: 95, mult: .4, heal: .012 } },
   };
+  // 2026-12-01 射程與攻速：所有攻擊都比 Boss 危險區（約 250）短，手長也得走進危險區才打得到 Boss
+  const RANGE = { atk: 170, sk: 200, ult: 230 }, HASTECD = .85;
+  for (const c in SK) for (const k in SK[c]) { const s = SK[c][k], g = s && s.g; if (!g) continue; const cap = (s.job || 0) >= 4 ? RANGE.ult : RANGE.sk;
+    if ((g.type === 'target' || g.type === 'multi') && g.r > cap) g.r = cap; if (g.type === 'line' && g.len > cap) g.len = cap; }
   const MOBRESPAWN = 10;   // 小怪被打倒後固定 10 秒重生（秒）   // 暗黑版 Boss
   const FIGHT_MS = 10 * 60000;   // Boss 戰時間上限
   const BOSSREGEN = { every: 5000, pct: .2 };   // Boss 偵測不到可攻擊的玩家時：每 5 秒回 20%
@@ -1099,6 +1103,11 @@
   }
   // ---- 更新公告：改版時在 NEWS 最前面加一筆，每個帳號登入後會看到所有還沒看過的版本 ----
   const NEWS = [
+    { v: '2026-12-01a', notes: [
+      ['🏹 射程調整', '手長職業的射程太誇張，怪還在畫面外就被打死、打 Boss 可以站在危險區外面一直射。現在所有攻擊都比 Boss 危險區短：普攻最遠約 170、一般技能約 200、四轉大招約 230（弓箭手、法師、機械戰士、巨龍使者等遠程技能一起調整）。想打 Boss，手再長也要走進危險區。'],
+      ['⏱ 攻速加成調整', '「技能冷卻縮短」類的加成（疾風、疾風步、超頻、龍魂共鳴等）從冷卻 ×0.75 改成 ×0.85。'],
+      ['⚖ 職業平衡', '重新計算各職業的技能倍率，這次把攻擊、攻速、惡魔化、祝福等加成技能也算進去：戰士、格鬥家稍微變強，法師、惡魔稍微變弱，其他職業小幅調整。'],
+    ] },
     { v: '2026-11-29m', notes: [
       ['🔥 長按技能', '每個職業有一招改成長按施放。【蓄力】按住最多 2 秒、放開才出手，蓄滿 2.5 倍：戰士猛擊、射手穿雲箭（越蓄飛越遠）、格鬥家昇龍拳。【持續】按住一直放、放開才停，每撐 1 秒傷害 +15%（最高 2 倍），MP 也越燒越快：法師黑洞、機械戰士火焰噴射、巨龍使者屬性吐息、刺客血舞。【引導】按住持續生效，受到大量傷害或被控制會中斷：天使治癒之光（持續補血）、惡魔暗影吞噬（持續吸血）。頭上會出現蓄力／持續條。'],
       ['💩 蓄力亂揮', '戰五渣的亂揮也能蓄力了：蓄滿放開有 10% 機率打出奇蹟般的超高傷害，其他 90% ……只會原地轉一圈。傳說中的戰五渣每次都會成功。'],
@@ -1299,6 +1308,6 @@
     sk.d = h.mode === 'charge' ? (h.joke ? '【蓄力】按住蓄力、放開出手：沒蓄滿就是普通亂揮；蓄滿放開有 10% 機率打出超高傷害，其他 90% 只會原地轉一圈' : `【蓄力】按住蓄力最多 2 秒，放開才出手，蓄滿威力 2.5 倍（${sk.d}）`)
       : h.mode === 'hold' ? `【持續】按住一直放、放開才停：每撐 1 秒傷害 +15%（最高 2 倍），MP 也越燒越快，MP 見底自動停止（${sk.d}）`
       : h.kind === 'heal' ? '【引導】按住持續治療自己和附近隊友，受到大量傷害或被控制會中斷' : '【引導】按住持續吞噬前方敵人並吸血，受到大量傷害或被控制會中斷'; }
-  const D = { HOLD, HOLDK, WORLD, MAPINFO, PVPHP, PVPCAP, PVPCAP_FIN, PVPDMG, ELITE, MOBRESPAWN, MLVVAR, monAt, CAPTAIN, SEASTART, FREERESET, REQ, STN, reqMiss, resetCost, ITEMS, NOVLV, NOVEXP, LEGLV, LEGATK, LEGHP, legendNov, jobName, EGG, MASTERS, COS, COSK, GACHA, HELMS, CAPES, SHOPH, SHOPC, EVAMAX, CASH, CASHMUL, cashPrice, ENH, ENHMAX, enhB, MATN, SCROLL, XFER, SELLR, enhOf, MAXTOP, CAPBOSS, GUIDES, HOMESCROLL, ELEM, ELEMSK, ELEMSWAP, HIDDEN, SHOPW, SHOPA, TIERN, bonusText, LOOT, gearOk, legPool, POTMAX, BOSSRESPAWN, DARK, FIGHT_MS, POTCD, shopPrice, BOSSREGEN, AWSK, AWSKLV, AWSK_MULT, AWK, GUARD, awkFx, VERSION, NEWS, newsSince, EF, EFSK, CC_RES, CC_IMM, efOf, MAXLV2, capOf, bossZone, MAXSLOT, MOUNTS, MAIN, eff, effRate, SLOTN, DEFSLOTS, MOUNTLV, LEGI, LEGGOLD, APL, APRESET, STATS, fix, PETLV, PETSWAP, PETS, MAXLV, CL, SK, JOBLV, JOBATK, JOBHP, WEAPONS, ARMORS, SHOP, MON, GY, WH, WW, SEG, ROPES, MAPS, needExp, newChar, stats, addExp, skillLock };
+  const D = { RANGE, HASTECD, HOLD, HOLDK, WORLD, MAPINFO, PVPHP, PVPCAP, PVPCAP_FIN, PVPDMG, ELITE, MOBRESPAWN, MLVVAR, monAt, CAPTAIN, SEASTART, FREERESET, REQ, STN, reqMiss, resetCost, ITEMS, NOVLV, NOVEXP, LEGLV, LEGATK, LEGHP, legendNov, jobName, EGG, MASTERS, COS, COSK, GACHA, HELMS, CAPES, SHOPH, SHOPC, EVAMAX, CASH, CASHMUL, cashPrice, ENH, ENHMAX, enhB, MATN, SCROLL, XFER, SELLR, enhOf, MAXTOP, CAPBOSS, GUIDES, HOMESCROLL, ELEM, ELEMSK, ELEMSWAP, HIDDEN, SHOPW, SHOPA, TIERN, bonusText, LOOT, gearOk, legPool, POTMAX, BOSSRESPAWN, DARK, FIGHT_MS, POTCD, shopPrice, BOSSREGEN, AWSK, AWSKLV, AWSK_MULT, AWK, GUARD, awkFx, VERSION, NEWS, newsSince, EF, EFSK, CC_RES, CC_IMM, efOf, MAXLV2, capOf, bossZone, MAXSLOT, MOUNTS, MAIN, eff, effRate, SLOTN, DEFSLOTS, MOUNTLV, LEGI, LEGGOLD, APL, APRESET, STATS, fix, PETLV, PETSWAP, PETS, MAXLV, CL, SK, JOBLV, JOBATK, JOBHP, WEAPONS, ARMORS, SHOP, MON, GY, WH, WW, SEG, ROPES, MAPS, needExp, newChar, stats, addExp, skillLock };
   if (typeof module !== 'undefined' && module.exports) module.exports = D; else root.RPGDATA = D;
 })(typeof window !== 'undefined' ? window : this);
